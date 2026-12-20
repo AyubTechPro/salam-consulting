@@ -1,14 +1,32 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Plus, Map, Building2, X, Trash2, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { isConfiguredImageUrl, isSafeHttpUrl } from '@/lib/url';
+
+type TranslationFn = ReturnType<typeof useTranslations<'Admin.content'>>;
+
+interface DestinationItem {
+  id: string;
+  name: string;
+  description?: string | null;
+  image_url?: string | null;
+}
+
+interface PartnerItem {
+  id: string;
+  name: string;
+  logo_url?: string | null;
+  website_url?: string | null;
+}
 
 export default function ContentCMSPage() {
   const t = useTranslations('Admin.content');
   const [activeTab, setActiveTab] = useState<'destinations' | 'partners'>('destinations');
-  
+
   return (
     <div className="space-y-6 relative">
       <div className="pb-4 border-b border-zinc-200">
@@ -17,13 +35,13 @@ export default function ContentCMSPage() {
       </div>
 
       <div className="flex items-center gap-6 border-b border-zinc-200">
-        <button 
+        <button
           onClick={() => setActiveTab('destinations')}
           className={`flex items-center gap-2 pb-3 text-sm font-medium transition-colors border-b-2 -mb-[1px] ${activeTab === 'destinations' ? 'border-black text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-700'}`}
         >
           <Map className="w-4 h-4" /> {t('destinations')}
         </button>
-        <button 
+        <button
           onClick={() => setActiveTab('partners')}
           className={`flex items-center gap-2 pb-3 text-sm font-medium transition-colors border-b-2 -mb-[1px] ${activeTab === 'partners' ? 'border-black text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-700'}`}
         >
@@ -46,18 +64,23 @@ export default function ContentCMSPage() {
   );
 }
 
-function DestinationsCMS({ t }: { t: any }) {
+function DestinationsCMS({ t }: { t: TranslationFn }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [destinations, setDestinations] = useState<any[]>([]);
+  const [destinations, setDestinations] = useState<DestinationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({ name: '', description: '', image_url: '' });
 
   useEffect(() => {
     fetch('/api/admin/content/destinations')
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => (res.ok ? res.json() : { destinations: [] }))
+      .then((data: { destinations?: DestinationItem[] }) => {
         if (data.destinations) setDestinations(data.destinations);
+      })
+      .catch(() => {
+        setDestinations([]);
+      })
+      .finally(() => {
         setIsLoading(false);
       });
   }, []);
@@ -69,10 +92,10 @@ function DestinationsCMS({ t }: { t: any }) {
       const res = await fetch('/api/admin/content/destinations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       });
       if (res.ok) {
-        const { destination } = await res.json();
+        const { destination } = (await res.json()) as { destination: DestinationItem };
         setDestinations([destination, ...destinations]);
         setIsModalOpen(false);
         setFormData({ name: '', description: '', image_url: '' });
@@ -87,13 +110,17 @@ function DestinationsCMS({ t }: { t: any }) {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure?')) return;
     try {
-      await fetch('/api/admin/content/destinations', {
+      const res = await fetch('/api/admin/content/destinations', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
+        body: JSON.stringify({ id }),
       });
-      setDestinations(destinations.filter(d => d.id !== id));
-    } catch (e) {
+      if (res.ok) {
+        setDestinations(destinations.filter((d) => d.id !== id));
+      } else {
+        alert(t('error'));
+      }
+    } catch {
       alert(t('error'));
     }
   };
@@ -101,7 +128,7 @@ function DestinationsCMS({ t }: { t: any }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button 
+        <button
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-2 bg-black text-white px-3 py-1.5 rounded-md font-medium shadow-sm hover:bg-zinc-800 transition-colors text-sm focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1"
         >
@@ -121,11 +148,17 @@ function DestinationsCMS({ t }: { t: any }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {destinations.map(dest => (
+          {destinations.map((dest) => (
             <div key={dest.id} className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden group">
-              {dest.image_url ? (
+              {dest.image_url && isConfiguredImageUrl(dest.image_url) ? (
                 <div className="h-32 bg-zinc-100 overflow-hidden relative">
-                  <img src={dest.image_url} alt={dest.name} className="w-full h-full object-cover" />
+                  <Image
+                    src={dest.image_url}
+                    alt={dest.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                  />
                 </div>
               ) : (
                 <div className="h-32 bg-zinc-50 flex items-center justify-center border-b border-zinc-100">
@@ -135,7 +168,11 @@ function DestinationsCMS({ t }: { t: any }) {
               <div className="p-4">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-zinc-900 truncate">{dest.name}</h3>
-                  <button onClick={() => handleDelete(dest.id)} className="text-zinc-400 hover:text-red-500 transition-colors p-1" title={t('delete')}>
+                  <button
+                    onClick={() => handleDelete(dest.id)}
+                    className="text-zinc-400 hover:text-red-500 transition-colors p-1"
+                    title={t('delete')}
+                  >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -158,15 +195,15 @@ function DestinationsCMS({ t }: { t: any }) {
               <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 mb-1">{t('nameLabel')} *</label>
-                  <input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="e.g. United Kingdom" />
+                  <input required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="e.g. United Kingdom" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 mb-1">{t('imageUrlLabel')}</label>
-                  <input value={formData.image_url} onChange={e => setFormData({...formData, image_url: e.target.value})} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="https://..." />
+                  <input value={formData.image_url} onChange={(e) => setFormData({ ...formData, image_url: e.target.value })} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="https://..." />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 mb-1">{t('descriptionLabel')}</label>
-                  <textarea rows={3} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+                  <textarea rows={3} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
                 </div>
                 <div className="pt-4 flex justify-end gap-3 border-t border-zinc-100">
                   <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 rounded-md transition-colors">{t('cancel')}</button>
@@ -181,18 +218,23 @@ function DestinationsCMS({ t }: { t: any }) {
   );
 }
 
-function PartnersCMS({ t }: { t: any }) {
+function PartnersCMS({ t }: { t: TranslationFn }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [partners, setPartners] = useState<any[]>([]);
+  const [partners, setPartners] = useState<PartnerItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({ name: '', logo_url: '', website_url: '' });
 
   useEffect(() => {
     fetch('/api/admin/content/partners')
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => (res.ok ? res.json() : { partners: [] }))
+      .then((data: { partners?: PartnerItem[] }) => {
         if (data.partners) setPartners(data.partners);
+      })
+      .catch(() => {
+        setPartners([]);
+      })
+      .finally(() => {
         setIsLoading(false);
       });
   }, []);
@@ -204,10 +246,10 @@ function PartnersCMS({ t }: { t: any }) {
       const res = await fetch('/api/admin/content/partners', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       });
       if (res.ok) {
-        const { partner } = await res.json();
+        const { partner } = (await res.json()) as { partner: PartnerItem };
         setPartners([partner, ...partners]);
         setIsModalOpen(false);
         setFormData({ name: '', logo_url: '', website_url: '' });
@@ -222,13 +264,17 @@ function PartnersCMS({ t }: { t: any }) {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure?')) return;
     try {
-      await fetch('/api/admin/content/partners', {
+      const res = await fetch('/api/admin/content/partners', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
+        body: JSON.stringify({ id }),
       });
-      setPartners(partners.filter(p => p.id !== id));
-    } catch (e) {
+      if (res.ok) {
+        setPartners(partners.filter((p) => p.id !== id));
+      } else {
+        alert(t('error'));
+      }
+    } catch {
       alert(t('error'));
     }
   };
@@ -236,7 +282,7 @@ function PartnersCMS({ t }: { t: any }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button 
+        <button
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-2 bg-black text-white px-3 py-1.5 rounded-md font-medium shadow-sm hover:bg-zinc-800 transition-colors text-sm focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1"
         >
@@ -256,26 +302,43 @@ function PartnersCMS({ t }: { t: any }) {
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {partners.map(partner => (
-            <div key={partner.id} className="bg-white rounded-xl border border-zinc-200 shadow-sm p-4 flex flex-col items-center text-center relative group">
-              <button onClick={() => handleDelete(partner.id)} className="absolute top-2 right-2 text-zinc-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all bg-white rounded-full p-1 shadow-sm border border-zinc-100">
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-              {partner.logo_url ? (
-                <img src={partner.logo_url} alt={partner.name} className="w-16 h-16 object-contain mb-3" />
-              ) : (
-                <div className="w-16 h-16 bg-zinc-50 rounded-xl flex items-center justify-center mb-3 border border-zinc-100">
-                  <Building2 className="w-6 h-6 text-zinc-300" />
-                </div>
-              )}
-              <h3 className="text-sm font-bold text-zinc-900 mb-1 truncate w-full">{partner.name}</h3>
-              {partner.website_url && (
-                <a href={partner.website_url} target="_blank" rel="noreferrer" className="text-xs text-blue-500 hover:underline flex items-center gap-1">
-                  Website <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-            </div>
-          ))}
+          {partners.map((partner) => {
+            const safeWebsite =
+              partner.website_url && isSafeHttpUrl(partner.website_url)
+                ? partner.website_url
+                : null;
+            return (
+              <div key={partner.id} className="bg-white rounded-xl border border-zinc-200 shadow-sm p-4 flex flex-col items-center text-center relative group">
+                <button
+                  onClick={() => handleDelete(partner.id)}
+                  className="absolute top-2 right-2 text-zinc-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all bg-white rounded-full p-1 shadow-sm border border-zinc-100"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+                {partner.logo_url && isConfiguredImageUrl(partner.logo_url) ? (
+                  <div className="relative w-16 h-16 mb-3">
+                    <Image
+                      src={partner.logo_url}
+                      alt={partner.name}
+                      fill
+                      sizes="64px"
+                      className="object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-16 h-16 bg-zinc-50 rounded-xl flex items-center justify-center mb-3 border border-zinc-100">
+                    <Building2 className="w-6 h-6 text-zinc-300" />
+                  </div>
+                )}
+                <h3 className="text-sm font-bold text-zinc-900 mb-1 truncate w-full">{partner.name}</h3>
+                {safeWebsite && (
+                  <a href={safeWebsite} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 hover:underline flex items-center gap-1">
+                    Website <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -291,15 +354,15 @@ function PartnersCMS({ t }: { t: any }) {
               <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 mb-1">{t('nameLabel')} *</label>
-                  <input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="e.g. Harvard University" />
+                  <input required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="e.g. Harvard University" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 mb-1">{t('logoUrlLabel')}</label>
-                  <input value={formData.logo_url} onChange={e => setFormData({...formData, logo_url: e.target.value})} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="https://..." />
+                  <input value={formData.logo_url} onChange={(e) => setFormData({ ...formData, logo_url: e.target.value })} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="https://..." />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 mb-1">{t('websiteUrlLabel')}</label>
-                  <input type="url" value={formData.website_url} onChange={e => setFormData({...formData, website_url: e.target.value})} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="https://..." />
+                  <input type="url" value={formData.website_url} onChange={(e) => setFormData({ ...formData, website_url: e.target.value })} className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" placeholder="https://..." />
                 </div>
                 <div className="pt-4 flex justify-end gap-3 border-t border-zinc-100">
                   <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 rounded-md transition-colors">{t('cancel')}</button>

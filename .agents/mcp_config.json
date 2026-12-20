@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "context7": {
+      "serverURL": "https://mcp.context7.com/mcp"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    }
+  }
+}

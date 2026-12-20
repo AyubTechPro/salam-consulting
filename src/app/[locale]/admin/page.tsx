@@ -1,4 +1,6 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabaseAdmin } from '@/lib/supabase';
+import { requireAdminSession } from '@/lib/auth';
+import { isVipEmail } from '@/lib/sanitize';
 import { Users, TrendingUp, Inbox, ArrowUpRight, Clock, ShieldCheck, Mail, Globe, MousePointerClick, Laptop, Smartphone } from 'lucide-react';
 import Link from 'next/link';
 import LeadsChart from '@/components/admin/LeadsChart';
@@ -47,32 +49,60 @@ function getRelativeTime(dateString: string, localeCode: string) {
   return format(-diffInYears, 'year');
 }
 
+interface DashboardLead {
+  id: string;
+  name: string;
+  email: string;
+  status: string;
+  created_at: string;
+  country?: string | null;
+  referrer?: string | null;
+  os?: string | null;
+  device_type?: string | null;
+}
+
 // Telemetry Aggregation Helper
-const getTopItems = (data: any[], key: string, limit = 4) => {
+const getTopItems = (
+  data: DashboardLead[],
+  key: 'country' | 'referrer' | 'os' | 'device_type',
+  limit = 4
+) => {
   if (!data || data.length === 0) return [];
   const counts: Record<string, number> = {};
-  data.forEach(item => {
+  data.forEach((item) => {
     const val = item[key];
     if (val) counts[val] = (counts[val] || 0) + 1;
   });
   const totalWithKey = Object.values(counts).reduce((a, b) => a + b, 0);
-  
+
   return Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
-    .map(([name, count]) => ({ 
-      name: name.length > 25 ? name.substring(0, 25) + '...' : name, 
-      count, 
-      percentage: totalWithKey > 0 ? Math.round((count / totalWithKey) * 100) : 0 
+    .map(([name, count]) => ({
+      name: name.length > 25 ? name.substring(0, 25) + '...' : name,
+      count,
+      percentage:
+        totalWithKey > 0 ? Math.round((count / totalWithKey) * 100) : 0,
     }));
 };
 
 export default async function AdminDashboard({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  await requireAdminSession(locale);
+
   const t = await getTranslations({ locale, namespace: 'Admin.dashboard' });
   const tLeads = await getTranslations({ locale, namespace: 'Admin.leads' });
-  
-  const { data: leads, error } = await supabase
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return (
+      <div className="p-4 bg-amber-50 text-amber-800 rounded-md text-sm font-medium border border-amber-200">
+        Database is not configured. Please set Supabase environment variables.
+      </div>
+    );
+  }
+
+  const { data: leadsData, error } = await supabase
     .from('leads')
     .select('*')
     .order('created_at', { ascending: false });
@@ -81,28 +111,24 @@ export default async function AdminDashboard({ params }: { params: Promise<{ loc
     return <div className="p-4 bg-red-50 text-red-600 rounded-md text-sm font-medium border border-red-200">Error loading data.</div>;
   }
 
-  const totalLeads = leads?.length || 0;
-  const newLeads = leads?.filter(l => l.status === 'new').length || 0;
-  const contacted = leads?.filter(l => l.status !== 'new').length || 0;
-  const recentLeads = leads?.slice(0, 6) || [];
-  
-  const isVIP = (email: string) => {
-    const e = email.toLowerCase();
-    return e.endsWith('.edu') || e.includes('corporate') || e.includes('admin') || e.includes('ceo') || e.includes('university') || e.includes('harvard') || e.includes('stanford');
-  };
-  
-  const vipLeads = leads?.filter(l => isVIP(l.email)) || [];
-  const newVipLeads = vipLeads.filter(l => l.status === 'new').length;
+  const leads = (leadsData ?? []) as DashboardLead[];
+  const totalLeads = leads.length;
+  const newLeads = leads.filter((l) => l.status === 'new').length;
+  const contacted = leads.filter((l) => l.status !== 'new').length;
+  const recentLeads = leads.slice(0, 6);
+
+  const vipLeads = leads.filter((l) => isVipEmail(l.email));
+  const newVipLeads = vipLeads.filter((l) => l.status === 'new').length;
   const conversionRate = totalLeads > 0 ? Math.round((contacted / totalLeads) * 100) : 0;
 
   // Spy Analytics Aggregations
-  const topCountries = getTopItems(leads || [], 'country');
-  const topReferrers = getTopItems(leads || [], 'referrer').map(r => ({
+  const topCountries = getTopItems(leads, 'country');
+  const topReferrers = getTopItems(leads, 'referrer').map((r) => ({
     ...r,
-    name: r.name.replace('https://', '').replace('http://', '').replace('www.', '').split('/')[0]
+    name: r.name.replace('https://', '').replace('http://', '').replace('www.', '').split('/')[0],
   }));
-  const topOS = getTopItems(leads || [], 'os');
-  const topDevices = getTopItems(leads || [], 'device_type');
+  const topOS = getTopItems(leads, 'os');
+  const topDevices = getTopItems(leads, 'device_type');
 
   return (
     <div className="space-y-8 pb-10">
@@ -203,8 +229,8 @@ export default async function AdminDashboard({ params }: { params: Promise<{ loc
           </div>
           <div className="flex-1 overflow-y-auto">
             <div className="divide-y divide-zinc-100">
-              {recentLeads.map((lead: any) => {
-                const leadIsVip = isVIP(lead.email);
+              {recentLeads.map((lead: DashboardLead) => {
+                const leadIsVip = isVipEmail(lead.email);
                 return (
                 <div key={lead.id} className={`p-4 hover:bg-zinc-50/80 transition-colors group relative ${leadIsVip ? 'bg-amber-50/30' : ''}`}>
                   {leadIsVip && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-amber-400"></div>}

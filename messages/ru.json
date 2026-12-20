@@ -183,7 +183,11 @@
         "enrolled": "Зачислен",
         "rejected": "Отклонен"
       },
-      "empty": "По вашему запросу ничего не найдено."
+      "empty": "По вашему запросу ничего не найдено.",
+      "leadsCount": "{count} клиентов",
+      "vipClient": "VIP Клиент",
+      "copyEmail": "Скопировать Email",
+      "noClientsFound": "Клиенты не найдены."
     },
     "content": {
       "title": "Управление контентом",
@@ -271,12 +275,7 @@
       "leads": "Клиенты (CRM)",
       "content": "Контент (CMS)",
       "settings": "Настройки",
-      "noResults": "Результаты не найдены.",
-      "empty": "Клиенты не найдены.",
-      "leadsCount": "{count} клиентов",
-      "vipClient": "VIP Клиент",
-      "copyEmail": "Скопировать Email",
-      "noClientsFound": "Клиенты не найдены."
+      "noResults": "Результаты не найдены."
     }
   }
 }

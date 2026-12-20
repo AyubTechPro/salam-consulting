@@ -1,8 +1,76 @@
-import { createClient } from '@supabase/supabase-js';
+import 'server-only';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder-project.supabase.co';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-key';
+let cachedAdminClient: SupabaseClient | null = null;
+let cachedAdminKeyFingerprint: string | null = null;
 
-// Initialize the Supabase client
-// We use the service_role key server-side (if available) to bypass RLS for inserting leads safely
-export const supabase = createClient(supabaseUrl, supabaseKey);
+let cachedPublicClient: SupabaseClient | null = null;
+let cachedPublicKeyFingerprint: string | null = null;
+
+function isValidSupabaseUrl(url: string | undefined): url is string {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.includes('placeholder-project.supabase.co')) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Returns a server-only Supabase client authenticated with SUPABASE_SERVICE_ROLE_KEY.
+ * Returns null if Supabase is not configured (never falls back to placeholder hosts or anon key).
+ */
+export function getSupabaseAdmin(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+  if (!isValidSupabaseUrl(url) || !serviceKey || serviceKey === 'placeholder-key') {
+    return null;
+  }
+
+  const fingerprint = `${url}::${serviceKey.slice(0, 8)}`;
+  if (cachedAdminClient && cachedAdminKeyFingerprint === fingerprint) {
+    return cachedAdminClient;
+  }
+
+  cachedAdminClient = createClient(url, serviceKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+  cachedAdminKeyFingerprint = fingerprint;
+  return cachedAdminClient;
+}
+
+/**
+ * Returns a server-side Supabase client for public read-only CMS tables (destinations, partners).
+ * Prefers the anon key (enforcing public SELECT RLS), or returns null if unconfigured.
+ */
+export function getSupabasePublic(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+  if (!isValidSupabaseUrl(url) || !anonKey || anonKey === 'placeholder-key') {
+    return getSupabaseAdmin();
+  }
+
+  const fingerprint = `${url}::${anonKey.slice(0, 8)}`;
+  if (cachedPublicClient && cachedPublicKeyFingerprint === fingerprint) {
+    return cachedPublicClient;
+  }
+
+  cachedPublicClient = createClient(url, anonKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+  cachedPublicKeyFingerprint = fingerprint;
+  return cachedPublicClient;
+}

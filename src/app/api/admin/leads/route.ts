@@ -1,63 +1,116 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { jwtVerify } from 'jose';
+import { z } from 'zod';
+import { verifyAdminRequest } from '@/lib/auth';
+import { getSupabaseAdmin } from '@/lib/supabase';
 
-// Valid statuses in the CRM
-const VALID_STATUSES = ['new', 'contacted', 'meeting', 'contract', 'mou', 'enrolled', 'rejected'];
+const VALID_STATUSES = [
+  'new',
+  'contacted',
+  'meeting',
+  'contract',
+  'mou',
+  'enrolled',
+  'rejected',
+] as const;
 
-function extractAdminToken(req: Request): string | null {
-  const cookieHeader = req.headers.get('cookie');
-  if (!cookieHeader) return null;
-  const match = cookieHeader.match(/(?:^|;\s*)admin_token=([^;]+)/);
-  return match ? decodeURIComponent(match[1].trim()) : null;
+const patchLeadSchema = z
+  .object({
+    id: z.string().uuid('Invalid lead ID'),
+    status: z.enum(VALID_STATUSES).optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+  })
+  .refine((data) => data.status !== undefined || data.name !== undefined, {
+    message: 'At least one field (status or name) must be provided',
+  });
+
+export async function GET(req: Request) {
+  const isAdmin = await verifyAdminRequest(req);
+  if (!isAdmin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return NextResponse.json(
+      { error: 'Database is not configured.' },
+      { status: 503 }
+    );
+  }
+
+  const { data, error } = await supabase
+    .from('leads')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Supabase leads fetch error:', error);
+    return NextResponse.json(
+      { error: 'Failed to load leads.' },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json({ leads: data ?? [] });
 }
 
 export async function PATCH(req: Request) {
   try {
-    // 1. Verify admin token
-    const token = extractAdminToken(req);
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'default_secret_for_development_only');
-    try {
-      await jwtVerify(token, secret);
-    } catch {
+    const isAdmin = await verifyAdminRequest(req);
+    if (!isAdmin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // 2. Parse request
-    const body = await req.json();
-    const { id, status, name } = body;
-    if (!id) return NextResponse.json({ error: 'Missing ID' }, { status: 400 });
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid JSON payload.' },
+        { status: 400 }
+      );
+    }
+
+    const parsed = patchLeadSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Invalid lead update payload.' },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      return NextResponse.json(
+        { error: 'Database is not configured.' },
+        { status: 503 }
+      );
+    }
 
     const updates: { status?: string; name?: string } = {};
-    if (status) {
-      if (!VALID_STATUSES.includes(status)) {
-        return NextResponse.json({ error: 'Invalid status value' }, { status: 400 });
-      }
-      updates.status = status;
-    }
-    if (name) {
-      updates.name = name;
-    }
+    if (parsed.data.status !== undefined) updates.status = parsed.data.status;
+    if (parsed.data.name !== undefined) updates.name = parsed.data.name;
 
-    // 3. Update Supabase
     const { data, error } = await supabase
       .from('leads')
       .update(updates)
-      .eq('id', id)
+      .eq('id', parsed.data.id)
       .select()
       .single();
 
     if (error) {
-      console.error('Supabase update error:', error);
-      return NextResponse.json({ error: 'Database update failed' }, { status: 500 });
+      console.error('Supabase lead update error:', error);
+      return NextResponse.json(
+        { error: 'Database update failed.' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ success: true, lead: data });
   } catch (error) {
     console.error('Lead update error:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal Server Error' },
+      { status: 500 }
+    );
   }
 }
-

@@ -1,251 +1,375 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { supabase } from '@/lib/supabase';
+import { z } from 'zod';
+import { getSupabaseAdmin } from '@/lib/supabase';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import {
+  escapeHtml,
+  escapeTelegramHtml,
+  isVipEmail,
+} from '@/lib/sanitize';
 
-// Initialize Resend
-const resendApiKey = process.env.RESEND_API_KEY;
-const resend = resendApiKey ? new Resend(resendApiKey) : null;
-
-// QA: Strict Email Validation Regex
-const isValidEmail = (email: string) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
+const CONTACT_RATE_LIMIT = {
+  limit: 5,
+  windowMs: 10 * 60 * 1000, // 10 minutes
 };
 
-// Send Telegram Alert Helper
-const sendTelegramAlert = async (message: string) => {
-  const telegramToken = process.env.TELEGRAM_BOT_TOKEN;
-  const telegramChatId = process.env.TELEGRAM_CHAT_ID;
-  if (telegramToken && telegramChatId) {
-    try {
-      await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+const telemetrySchema = z
+  .object({
+    referrer: z.string().trim().max(500).optional(),
+    country: z.string().trim().max(100).optional(),
+    city: z.string().trim().max(100).optional(),
+    utm_source: z.string().trim().max(150).optional(),
+    utm_medium: z.string().trim().max(150).optional(),
+    utm_campaign: z.string().trim().max(150).optional(),
+    device_type: z.string().trim().max(60).optional(),
+    browser: z.string().trim().max(100).optional(),
+    os: z.string().trim().max(100).optional(),
+  })
+  .optional()
+  .default({});
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(120),
+  email: z.string().trim().email('Valid email is required').max(254),
+  subject: z.string().trim().max(200).optional().default(''),
+  message: z.string().trim().min(1, 'Message is required').max(5000),
+  locale: z.string().trim().max(10).optional().default('en'),
+  _botTrap: z.string().max(200).optional(),
+  telemetry: telemetrySchema,
+});
+
+interface EmailTranslation {
+  subject: string;
+  hello: (firstNameEscaped: string) => string;
+  received: string;
+  reviewing: string;
+  quote: string;
+  ctaLabel: string;
+  footerLocation: string;
+}
+
+const EMAIL_TRANSLATIONS: Record<'en' | 'tg' | 'ru', EmailTranslation> = {
+  en: {
+    subject: 'Inquiry Received - Salam Consulting',
+    hello: (firstName) => `Hello ${firstName},`,
+    received:
+      'Thank you for reaching out to <strong>Salam Consulting</strong>. We have successfully received your inquiry.',
+    reviewing:
+      'Our team is currently reviewing your message and will get back to you shortly to discuss how we can assist you.',
+    quote:
+      '"Empowering global leaders through world-class educational consulting."',
+    ctaLabel: 'Visit Our Website',
+    footerLocation: 'Salam Consulting &bull; Headquartered in Dushanbe, Tajikistan',
+  },
+  tg: {
+    subject: 'Дархост қабул шуд - Salam Consulting',
+    hello: (firstName) => `Салом ${firstName},`,
+    received:
+      'Ташаккур барои тамос бо <strong>Salam Consulting</strong>. Мо дархости шуморо бо муваффақият қабул кардем.',
+    reviewing:
+      'Гурӯҳи мо айни ҳол паёми шуморо баррасӣ дорад ва ба зудӣ бо шумо тамос хоҳад гирифт.',
+    quote:
+      '"Омодасозии пешвоёни ҷаҳонӣ тавассути машваратҳои таълимии сатҳи олӣ."',
+    ctaLabel: 'Ба сомонаи мо гузаред',
+    footerLocation: 'Salam Consulting &bull; Душанбе, Тоҷикистон',
+  },
+  ru: {
+    subject: 'Запрос получен - Salam Consulting',
+    hello: (firstName) => `Здравствуйте, ${firstName},`,
+    received:
+      'Спасибо за обращение в <strong>Salam Consulting</strong>. Мы успешно получили ваш запрос.',
+    reviewing:
+      'Наша команда в настоящее время рассматривает ваше сообщение и свяжется с вами в ближайшее время.',
+    quote:
+      '"Подготовка мировых лидеров через образовательный консалтинг мирового класса."',
+    ctaLabel: 'Перейти на наш сайт',
+    footerLocation: 'Salam Consulting &bull; Душанбе, Таджикистан',
+  },
+};
+
+export function buildAdminEmailHtml(params: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  ipAddress: string;
+  referrer: string;
+  userAgent: string;
+}): string {
+  const safeName = escapeHtml(params.name);
+  const safeEmail = escapeHtml(params.email);
+  const safeSubject = escapeHtml(params.subject || 'General Inquiry');
+  const safeMessage = escapeHtml(params.message);
+  const safeIp = escapeHtml(params.ipAddress);
+  const safeReferrer = escapeHtml(params.referrer);
+  const safeUserAgent = escapeHtml(params.userAgent);
+
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #E5E5E0; border-radius: 10px; background-color: #FFFFFF;">
+      <h2 style="color: #0B489A; margin-top: 0;">New Inquiry Captured</h2>
+      <div style="background-color: #FBFBF9; padding: 16px; border-radius: 8px; border: 1px solid #E5E5E0; margin-bottom: 16px;">
+        <p style="margin: 0 0 8px 0;"><strong>Name:</strong> ${safeName}</p>
+        <p style="margin: 0 0 8px 0;"><strong>Email:</strong> ${safeEmail}</p>
+        <p style="margin: 0;"><strong>Subject:</strong> ${safeSubject}</p>
+      </div>
+      <div style="background-color: #FBFBF9; padding: 16px; border-radius: 8px; border: 1px solid #E5E5E0; margin-bottom: 16px;">
+        <p style="margin: 0 0 8px 0;"><strong>Message:</strong></p>
+        <p style="margin: 0; white-space: pre-wrap;">${safeMessage}</p>
+      </div>
+      <div style="font-size: 12px; color: #6B7280; border-top: 1px solid #E5E5E0; padding-top: 14px;">
+        <p style="margin: 0 0 4px 0;"><strong>Request Metadata:</strong></p>
+        <p style="margin: 0 0 4px 0;">IP: ${safeIp}</p>
+        <p style="margin: 0 0 4px 0;">Referrer: ${safeReferrer}</p>
+        <p style="margin: 0;">User-Agent: ${safeUserAgent}</p>
+      </div>
+    </div>
+  `;
+}
+
+export function buildUserConfirmationEmail(params: {
+  name: string;
+  locale: string;
+}): { subject: string; html: string } {
+  const safeLocale: 'en' | 'tg' | 'ru' =
+    params.locale === 'tg' || params.locale === 'ru' ? params.locale : 'en';
+  const t = EMAIL_TRANSLATIONS[safeLocale];
+  const firstNameEscaped = escapeHtml(params.name.split(/\s+/)[0] || params.name);
+
+  return {
+    subject: t.subject,
+    html: `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #ffffff;">
+        <div style="text-align: center; margin-bottom: 32px;">
+          <img src="https://www.salamconsultingedu.com/logo/salamconsulting-logo-original.png" alt="Salam Consulting Logo" width="240" style="display: block; margin: 0 auto;" />
+        </div>
+
+        <h1 style="color: #111827; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 24px;">
+          ${t.hello(firstNameEscaped)}
+        </h1>
+
+        <p style="color: #4B5563; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
+          ${t.received}
+        </p>
+
+        <p style="color: #4B5563; font-size: 16px; line-height: 1.6; margin-bottom: 32px;">
+          ${t.reviewing}
+        </p>
+
+        <div style="background-color: #EEF4FC; border: 1px solid #C7DDF8; padding: 20px; margin-bottom: 32px; border-radius: 8px;">
+          <p style="margin: 0; color: #0A192F; font-size: 15px; font-style: italic;">
+            ${t.quote}
+          </p>
+        </div>
+
+        <div style="margin-bottom: 40px;">
+          <a href="https://www.salamconsultingedu.com/${safeLocale}" style="background-color: #0B489A; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 15px; display: inline-block;">
+            ${t.ctaLabel}
+          </a>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #E5E5E0; margin-bottom: 24px;" />
+
+        <p style="color: #6B7280; font-size: 13px; line-height: 1.5; margin: 0;">
+          ${t.footerLocation}<br/>
+          <a href="mailto:info@salamconsultingedu.com" style="color: #0B489A; text-decoration: none;">info@salamconsultingedu.com</a>
+        </p>
+      </div>
+    `,
+  };
+}
+
+async function sendTelegramAlert(htmlMessage: string): Promise<void> {
+  const telegramToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const telegramChatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!telegramToken || !telegramChatId) return;
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${telegramToken}/sendMessage`,
+      {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: telegramChatId,
-          text: message,
-          parse_mode: 'Markdown'
-        })
-      });
-    } catch (e) {
-      console.error('Failed to send Telegram alert:', e);
+          text: htmlMessage,
+          parse_mode: 'HTML',
+        }),
+      }
+    );
+    if (!response.ok) {
+      console.error('Telegram API returned non-OK status:', response.status);
     }
+  } catch (error) {
+    console.error('Failed to send Telegram alert:', error);
   }
-};
+}
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { name, email, subject, message, _botTrap, locale = 'en', telemetry = {} } = body;
+    const clientIp = getClientIp(req);
+    const rateLimit = await checkRateLimit(
+      `contact:${clientIp}`,
+      CONTACT_RATE_LIMIT
+    );
 
-    // SECURITY: Honeypot trap for spam bots
-    if (_botTrap) {
-      console.warn('Bot trapped by honeypot:', email);
-      // Return simulated success with HTTP 200 without saving to DB or sending notifications
-      return NextResponse.json({ success: true, simulated: true, trapped: true }, { status: 200 });
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimit.retryAfterSeconds),
+          },
+        }
+      );
     }
 
-    // QA: Validate input fields securely
-    if (!name || typeof name !== 'string' || name.trim() === '') {
-      return NextResponse.json({ error: 'Name is required' }, { status: 400 });
-    }
-    if (!email || typeof email !== 'string' || !isValidEmail(email)) {
-      return NextResponse.json({ error: 'Valid email is required' }, { status: 400 });
-    }
-    if (!message || typeof message !== 'string' || message.trim() === '') {
-      return NextResponse.json({ error: 'Message is required' }, { status: 400 });
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid request payload.' },
+        { status: 400 }
+      );
     }
 
-    // Capture Advanced Metadata (Silicon Valley Style Analytics)
-    const userAgent = req.headers.get('user-agent') || 'Unknown';
-    const ipAddress = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'Unknown';
-    const vercelCountry = req.headers.get('x-vercel-ip-country');
-    const vercelCity = req.headers.get('x-vercel-ip-city');
-    const backendReferrer = req.headers.get('referer') || 'Direct';
+    // Honeypot trap check before validation errors leak info to bots
+    if (
+      rawBody &&
+      typeof rawBody === 'object' &&
+      '_botTrap' in rawBody &&
+      typeof (rawBody as { _botTrap?: unknown })._botTrap === 'string' &&
+      (rawBody as { _botTrap: string })._botTrap.trim().length > 0
+    ) {
+      return NextResponse.json({ success: true }, { status: 200 });
+    }
 
+    const parsed = contactSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Please provide a valid name, email, and message.' },
+        { status: 400 }
+      );
+    }
+
+    const { name, email, subject, message, locale, telemetry } = parsed.data;
+
+    // Trusted server-side headers take strict precedence over client-provided telemetry
+    const userAgent = (req.headers.get('user-agent') || 'Unknown').slice(0, 500);
+    const vercelCountry = req.headers.get('x-vercel-ip-country')?.trim();
+    const vercelCity = req.headers.get('x-vercel-ip-city')?.trim();
+    const backendReferrer = (req.headers.get('referer') || 'Direct').slice(0, 500);
+
+    const finalCountry = vercelCountry || telemetry.country || 'Unknown';
+    const finalCity = vercelCity || telemetry.city || 'Unknown';
     const finalReferrer = telemetry.referrer || backendReferrer;
-    const finalCountry = telemetry.country || vercelCountry || 'Unknown';
-    const finalCity = telemetry.city || vercelCity || 'Unknown';
 
-    // 1. PUSH TO SUPABASE CRM
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
-      const { error: dbError } = await supabase
-        .from('leads')
-        .insert([
-          {
-            name,
-            email,
-            subject,
-            message,
-            user_agent: userAgent,
-            ip_address: ipAddress,
-            referrer: finalReferrer,
-            status: 'new',
-            utm_source: telemetry.utm_source,
-            utm_medium: telemetry.utm_medium,
-            utm_campaign: telemetry.utm_campaign,
-            device_type: telemetry.device_type,
-            browser: telemetry.browser,
-            os: telemetry.os,
-            country: finalCountry,
-            city: finalCity
-          }
-        ]);
-        
+    const notifications: Promise<unknown>[] = [];
+
+    // 1. Persist lead in Supabase CRM (server-only service role)
+    const supabase = getSupabaseAdmin();
+    if (supabase) {
+      const { error: dbError } = await supabase.from('leads').insert([
+        {
+          name,
+          email,
+          subject: subject || null,
+          message,
+          user_agent: userAgent,
+          ip_address: clientIp,
+          referrer: finalReferrer,
+          status: 'new',
+          utm_source: telemetry.utm_source || null,
+          utm_medium: telemetry.utm_medium || null,
+          utm_campaign: telemetry.utm_campaign || null,
+          device_type: telemetry.device_type || null,
+          browser: telemetry.browser || null,
+          os: telemetry.os || null,
+          country: finalCountry,
+          city: finalCity,
+        },
+      ]);
+
       if (dbError) {
-        console.error('Supabase CRM Error:', dbError);
-        // QA: Graceful Degradation - Notify Admin about DB failure but continue processing email
-        await sendTelegramAlert(`🚨 *CRITICAL DATABASE ERROR* 🚨\n\nA lead was received but failed to save to Supabase. Please add manually.\n\n*Name:* ${name}\n*Email:* ${email}\n*Error:* ${dbError.message}`);
+        console.error('Supabase CRM insert error:', dbError);
+        notifications.push(
+          sendTelegramAlert(
+            `<b>CRITICAL DATABASE ERROR</b>\n\nA lead failed to save to Supabase.\n\n<b>Name:</b> ${escapeTelegramHtml(name)}\n<b>Email:</b> ${escapeTelegramHtml(email)}`
+          )
+        );
       }
-    } else {
-      console.warn('Skipping Supabase insert: Missing API keys in .env');
     }
 
-    // 1.5. VIP TELEGRAM ALERTS (Corporate Telemetry)
-    const isVIP = email.toLowerCase().endsWith('.edu') || 
-                  email.toLowerCase().includes('corporate') || 
-                  email.toLowerCase().includes('admin') || 
-                  email.toLowerCase().includes('ceo') || 
-                  email.toLowerCase().includes('university') || 
-                  email.toLowerCase().includes('stanford') || 
-                  email.toLowerCase().includes('harvard');
-    
-    if (isVIP) {
-      const tgMessage = `🚨 *VIP B2B LEAD ALERT* 🚨\n\n*Name:* ${name}\n*Email:* ${email}\n*Subject:* ${subject || 'N/A'}\n*Location:* ${finalCity}, ${finalCountry}\n\n_This lead was flagged as a VIP Partner (University/Corporate). Please check the Admin Panel immediately._`;
-      // Don't await, let it send in the background
-      sendTelegramAlert(tgMessage);
+    // 2. VIP B2B Telegram alert (awaited alongside emails so serverless never drops it)
+    if (isVipEmail(email)) {
+      const tgMessage =
+        `<b>VIP B2B LEAD ALERT</b>\n\n` +
+        `<b>Name:</b> ${escapeTelegramHtml(name)}\n` +
+        `<b>Email:</b> ${escapeTelegramHtml(email)}\n` +
+        `<b>Subject:</b> ${escapeTelegramHtml(subject || 'N/A')}\n` +
+        `<b>Location:</b> ${escapeTelegramHtml(finalCity)}, ${escapeTelegramHtml(finalCountry)}\n\n` +
+        `<i>Flagged as a VIP institutional/university inquiry.</i>`;
+      notifications.push(sendTelegramAlert(tgMessage));
     }
 
-    // If no Resend API key, simulate success
-    if (!resendApiKey || !resend) {
-      console.log('Simulating email send (No RESEND_API_KEY found). Data:', { name, email, subject, message });
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
-      return NextResponse.json({ success: true, simulated: true });
+    // 3. Send transactional emails via Resend if configured
+    const resendApiKey = process.env.RESEND_API_KEY?.trim();
+    if (resendApiKey) {
+      const resend = new Resend(resendApiKey);
+      const fromEmail =
+        process.env.EMAIL_FROM?.trim() ||
+        'Salam Consulting <onboarding@resend.dev>';
+      const toEmail =
+        process.env.EMAIL_TO?.trim() || 'info@salamconsultingedu.com';
+
+      const sanitizedSubjectLine = `${name} - ${subject || 'General Inquiry'}`
+        .replace(/[\r\n]+/g, ' ')
+        .slice(0, 180);
+
+      const adminHtml = buildAdminEmailHtml({
+        name,
+        email,
+        subject,
+        message,
+        ipAddress: clientIp,
+        referrer: finalReferrer,
+        userAgent,
+      });
+
+      const userEmail = buildUserConfirmationEmail({ name, locale });
+
+      notifications.push(
+        resend.emails
+          .send({
+            from: fromEmail,
+            to: toEmail,
+            replyTo: email,
+            subject: `New Inquiry: ${sanitizedSubjectLine}`,
+            html: adminHtml,
+          })
+          .then((res) => {
+            if (res.error) console.error('Resend Admin Email error:', res.error);
+          }),
+        resend.emails
+          .send({
+            from: fromEmail,
+            to: email,
+            subject: userEmail.subject,
+            html: userEmail.html,
+          })
+          .then((res) => {
+            if (res.error) console.error('Resend User Email error:', res.error);
+          })
+      );
     }
 
-    const fromEmail = process.env.EMAIL_FROM || 'Salam Consulting <onboarding@resend.dev>';
-    const toEmail = process.env.EMAIL_TO || 'info@salamconsultingedu.com';
-
-    // 2. SEND NOTIFICATION TO ADMIN
-    const adminEmailPromise = resend.emails.send({
-      from: fromEmail,
-      to: toEmail,
-      replyTo: email,
-      subject: `New Lead 🔥: ${name} - ${subject || 'General Inquiry'}`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-          <h2 style="color: #2563eb;">New Lead Captured! 🚀</h2>
-          <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Subject:</strong> ${subject || 'N/A'}</p>
-          </div>
-          <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-            <p><strong>Message:</strong></p>
-            <p style="white-space: pre-wrap;">${message}</p>
-          </div>
-          <div style="font-size: 12px; color: #64748b; border-top: 1px solid #eee; padding-top: 15px;">
-            <p><strong>Smart Data (Analytics):</strong></p>
-            <p>IP: ${ipAddress}</p>
-            <p>Referrer: ${finalReferrer}</p>
-            <p>Device: ${userAgent}</p>
-          </div>
-        </div>
-      `,
-    });
-
-    // 3. SEND AUTOMATED 'THANK YOU' EMAIL TO THE USER (QA: i18n Fix)
-    interface EmailTranslation {
-      subject: string;
-      hello: string;
-      received: string;
-      reviewing: string;
-      quote: string;
-    }
-    const translations: Record<string, EmailTranslation> = {
-      en: {
-        subject: 'Inquiry Received - Salam Consulting',
-        hello: `Hello ${name.split(' ')[0]},`,
-        received: 'Thank you for reaching out to <strong>Salam Consulting</strong>. We have successfully received your inquiry.',
-        reviewing: 'Our team is currently reviewing your message and will get back to you shortly to discuss how we can assist you.',
-        quote: '"Empowering global leaders through world-class educational consulting."'
-      },
-      tg: {
-        subject: 'Дархост қабул шуд - Salam Consulting',
-        hello: `Салом ${name.split(' ')[0]},`,
-        received: 'Ташаккур барои тамос бо <strong>Salam Consulting</strong>. Мо дархости шуморо бо муваффақият қабул кардем.',
-        reviewing: 'Гурӯҳи мо айни ҳол паёми шуморо баррасӣ дорад ва ба зудӣ бо шумо тамос хоҳад гирифт.',
-        quote: '"Омодасозии пешвоёни ҷаҳонӣ тавассути машваратҳои таълимии сатҳи олӣ."'
-      },
-      ru: {
-        subject: 'Запрос получен - Salam Consulting',
-        hello: `Здравствуйте ${name.split(' ')[0]},`,
-        received: 'Спасибо за обращение в <strong>Salam Consulting</strong>. Мы успешно получили ваш запрос.',
-        reviewing: 'Наша команда в настоящее время рассматривает ваше сообщение и свяжется с вами в ближайшее время.',
-        quote: '"Подготовка мировых лидеров через образовательный консалтинг мирового класса."'
-      }
-    };
-    
-    // Ensure fallback is secure even if an unsupported locale is passed
-    const safeLocale = ['en', 'tg', 'ru'].includes(locale) ? locale : 'en';
-    const t = translations[safeLocale];
-
-    const userEmailPromise = resend.emails.send({
-      from: fromEmail,
-      to: email, // Warning: If using Resend free tier, this will fail unless domain is verified or email is the verified one.
-      subject: t.subject,
-      html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #ffffff;">
-          <div style="text-align: center; margin-bottom: 32px;">
-            <img src="https://www.salamconsultingedu.com/logo/salamconsulting-logo-original.png" alt="Salam Consulting Logo" width="280" style="display: block; margin: 0 auto;" />
-          </div>
-          
-          <h1 style="color: #0f172a; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 24px;">
-            ${t.hello}
-          </h1>
-          
-          <p style="color: #334155; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
-            ${t.received}
-          </p>
-          
-          <p style="color: #334155; font-size: 16px; line-height: 1.6; margin-bottom: 32px;">
-            ${t.reviewing}
-          </p>
-          
-          <div style="background-color: #f8fafc; border-left: 4px solid #2563eb; padding: 20px; margin-bottom: 32px; border-radius: 0 8px 8px 0;">
-            <p style="margin: 0; color: #1e293b; font-size: 15px; font-style: italic;">
-              ${t.quote}
-            </p>
-          </div>
-
-          <div style="margin-bottom: 40px;">
-            <a href="https://www.salamconsultingedu.com" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 15px; display: inline-block;">
-              Visit Our Website
-            </a>
-          </div>
-          
-          <hr style="border: none; border-top: 1px solid #e2e8f0; margin-bottom: 24px;" />
-          
-          <p style="color: #64748b; font-size: 13px; line-height: 1.5; margin: 0;">
-            Salam Consulting &bull; Headquartered in Dushanbe, Tajikistan<br/>
-            <a href="mailto:info@salamconsultingedu.com" style="color: #2563eb; text-decoration: none;">info@salamconsultingedu.com</a>
-          </p>
-        </div>
-      `,
-    });
-
-    // Run both emails in parallel for speed
-    const [adminResult, userResult] = await Promise.all([adminEmailPromise, userEmailPromise]);
-
-    if (adminResult.error) {
-      console.error('Resend API Error (Admin Email):', adminResult.error);
-    }
-    if (userResult.error) {
-      console.error('Resend API Error (User Email):', userResult.error);
+    if (notifications.length > 0) {
+      await Promise.allSettled(notifications);
     }
 
-    // Return success even if email fails, because the lead was captured in DB/Telegram
-    return NextResponse.json({ success: true, adminResult, userResult });
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Contact API Internal Error:', error);
     return NextResponse.json(

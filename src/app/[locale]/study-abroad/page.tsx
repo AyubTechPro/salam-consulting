@@ -1,13 +1,15 @@
 import Destinations from '@/components/Destinations';
 import Services from '@/components/Services';
-import { supabase } from '@/lib/supabase';
+import { getSupabasePublic } from '@/lib/supabase';
 
 export default async function StudyAbroadPage() {
-  // Fetch dynamic destinations from CMS
-  const { data: destinations } = await supabase
-    .from('destinations')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const supabase = getSupabasePublic();
+  const { data: destinations } = supabase
+    ? await supabase
+        .from('destinations')
+        .select('*')
+        .order('created_at', { ascending: false })
+    : { data: [] };
 
   return (
     <main className="flex min-h-screen flex-col bg-white font-sans selection:bg-blue-500/30 pt-20">

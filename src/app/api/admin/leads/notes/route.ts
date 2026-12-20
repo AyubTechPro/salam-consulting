@@ -1,67 +1,89 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { jwtVerify } from 'jose';
+import { z } from 'zod';
+import { verifyAdminRequest } from '@/lib/auth';
+import { getSupabaseAdmin } from '@/lib/supabase';
 
-function extractAdminToken(req: Request): string | null {
-  const cookieHeader = req.headers.get('cookie');
-  if (!cookieHeader) return null;
-  const match = cookieHeader.match(/(?:^|;\s*)admin_token=([^;]+)/);
-  return match ? decodeURIComponent(match[1].trim()) : null;
-}
+const addNoteSchema = z.object({
+  id: z.string().uuid('Invalid lead ID'),
+  text: z.string().trim().min(1, 'Note text is required').max(2000),
+});
 
 export async function POST(req: Request) {
   try {
-    // 1. Verify admin token
-    const token = extractAdminToken(req);
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'default_secret_for_development_only');
-    try {
-      await jwtVerify(token, secret);
-    } catch {
+    const isAdmin = await verifyAdminRequest(req);
+    if (!isAdmin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // 2. Parse request
-    const { id, text } = await req.json();
-    if (!id || !text) return NextResponse.json({ error: 'Missing data' }, { status: 400 });
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid JSON payload.' },
+        { status: 400 }
+      );
+    }
 
-    // 3. Fetch current notes
+    const parsed = addNoteSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Valid lead ID and note text are required.' },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      return NextResponse.json(
+        { error: 'Database is not configured.' },
+        { status: 503 }
+      );
+    }
+
     const { data: lead, error: fetchError } = await supabase
       .from('leads')
       .select('notes')
-      .eq('id', id)
+      .eq('id', parsed.data.id)
       .single();
 
-    if (fetchError) {
+    if (fetchError || !lead) {
       console.error('Error fetching lead notes:', fetchError);
-      return NextResponse.json({ error: 'Failed to fetch lead' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to fetch lead.' },
+        { status: 500 }
+      );
     }
 
-    const currentNotes = lead.notes || [];
+    const currentNotes = Array.isArray(lead.notes) ? lead.notes : [];
     const newNote = {
       id: crypto.randomUUID(),
-      text,
-      created_at: new Date().toISOString()
+      text: parsed.data.text,
+      created_at: new Date().toISOString(),
     };
 
-    // 4. Update Supabase
     const { error } = await supabase
       .from('leads')
       .update({ notes: [...currentNotes, newNote] })
-      .eq('id', id)
+      .eq('id', parsed.data.id)
       .select()
       .single();
 
     if (error) {
-      console.error('Supabase update error:', error);
-      return NextResponse.json({ error: 'Database update failed' }, { status: 500 });
+      console.error('Supabase note update error:', error);
+      return NextResponse.json(
+        { error: 'Database update failed.' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ success: true, note: newNote });
   } catch (error) {
     console.error('Lead note add error:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal Server Error' },
+      { status: 500 }
+    );
   }
 }
-

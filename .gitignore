@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report
+/test-results
 
 # next.js
 /.next/
@@ -23,6 +25,7 @@
 # misc
 .DS_Store
 *.pem
+*.key
 
 # debug
 npm-debug.log*
@@ -30,8 +33,16 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep template tracked, ignore all local secrets)
 .env*
+!.env.example
+
+# ephemeral local agent & tool state (keep AGENTS.md, DESIGN.md, specs/, .agents/skills/ tracked)
+.impeccable/
+.claude/settings.local.json
+.gemini/settings.json
+*.local.json
+*.cache.json
 
 # vercel
 .vercel
