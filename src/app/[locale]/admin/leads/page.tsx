@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { requireAdminSession } from '@/lib/auth';
 import { getTranslations } from 'next-intl/server';
 import LeadsViewSwitcher from '@/components/admin/LeadsViewSwitcher';
+import type { Lead } from '@/lib/crm';
 
 export const revalidate = 0;
 
@@ -18,8 +20,8 @@ export default async function LeadsPage({
 
   if (!supabase) {
     return (
-      <div className="p-4 bg-amber-50 text-amber-800 rounded-xl font-medium border border-amber-200">
-        Database is not configured. Please set Supabase environment variables.
+      <div className="p-4 bg-[#FEF8E7] text-[#9A6700] rounded-[10px] text-sm font-medium border border-[#F3D999]">
+        {t('dbNotConfigured')}
       </div>
     );
   }
@@ -31,17 +33,19 @@ export default async function LeadsPage({
 
   if (error) {
     return (
-      <div className="p-4 bg-red-50 text-red-600 rounded-xl font-medium">
-        Error loading CRM data.
+      <div className="p-4 bg-[#FEF2F2] text-[#B91C1C] rounded-[10px] text-sm font-medium border border-[#FECACA]">
+        {t('loadError')}
       </div>
     );
   }
 
   return (
-    <LeadsViewSwitcher
-      initialLeads={leads || []}
-      title={t('title')}
-      subtitle={t('subtitle')}
-    />
+    <Suspense fallback={null}>
+      <LeadsViewSwitcher
+        initialLeads={(leads ?? []) as Lead[]}
+        title={t('title')}
+        subtitle={t('subtitle')}
+      />
+    </Suspense>
   );
 }

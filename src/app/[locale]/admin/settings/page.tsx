@@ -1,129 +1,225 @@
-"use client";
+import { getTranslations } from 'next-intl/server';
+import { requireAdminSession } from '@/lib/auth';
+import {
+  CheckCircle2,
+  AlertCircle,
+  Server,
+  ShieldCheck,
+  Info,
+} from 'lucide-react';
 
-import { useState } from 'react';
-import { Save, Bell, Server, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
+export const revalidate = 0;
 
-export default function SettingsPage() {
-  const t = useTranslations('Admin.settings');
-  const [emailEnabled, setEmailEnabled] = useState(true);
-  const [isBotModalOpen, setIsBotModalOpen] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+interface IntegrationStatus {
+  id: string;
+  name: string;
+  description: string;
+  configured: boolean;
+  envVars: string[];
+}
 
-  const handleSave = () => {
-    setIsSaving(true);
-    setTimeout(() => setIsSaving(false), 800);
-  };
+export default async function SettingsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  await requireAdminSession(locale);
+
+  const t = await getTranslations({ locale, namespace: 'Admin.settings' });
+
+  const hasSupabase = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  );
+  const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
+  const hasTelegram = Boolean(
+    process.env.TELEGRAM_BOT_TOKEN?.trim() &&
+      process.env.TELEGRAM_CHAT_ID?.trim()
+  );
+  const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim() || '';
+  const hasPosthog =
+    posthogKey.length > 0 && posthogKey !== 'phc_placeholder_key';
+  const hasUpstash = Boolean(
+    process.env.UPSTASH_REDIS_REST_URL?.trim() &&
+      process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+  );
+  const hasJwtSecret = (process.env.JWT_SECRET?.trim().length ?? 0) >= 32;
+  const hasAdminPassword = Boolean(process.env.ADMIN_PASSWORD?.trim());
+
+  const integrations: IntegrationStatus[] = [
+    {
+      id: 'supabase',
+      name: t('supabaseCRM'),
+      description: t('supabaseCRMDesc'),
+      configured: hasSupabase,
+      envVars: ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'],
+    },
+    {
+      id: 'resend',
+      name: t('resendEmails'),
+      description: t('resendEmailsDesc'),
+      configured: hasResend,
+      envVars: ['RESEND_API_KEY', 'EMAIL_FROM', 'EMAIL_TO'],
+    },
+    {
+      id: 'telegram',
+      name: t('telegramAlerts'),
+      description: t('telegramAlertsDesc'),
+      configured: hasTelegram,
+      envVars: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'],
+    },
+    {
+      id: 'posthog',
+      name: t('posthog'),
+      description: t('posthogDesc'),
+      configured: hasPosthog,
+      envVars: ['NEXT_PUBLIC_POSTHOG_KEY', 'NEXT_PUBLIC_POSTHOG_HOST'],
+    },
+  ];
+
+  const securityControls: IntegrationStatus[] = [
+    {
+      id: 'jwt',
+      name: t('jwtAuth'),
+      description: t('jwtAuthDesc'),
+      configured: hasJwtSecret,
+      envVars: ['JWT_SECRET'],
+    },
+    {
+      id: 'admin-password',
+      name: t('adminPassword'),
+      description: t('adminPasswordDesc'),
+      configured: hasAdminPassword,
+      envVars: ['ADMIN_PASSWORD'],
+    },
+    {
+      id: 'upstash',
+      name: t('upstashRateLimit'),
+      description: t('upstashRateLimitDesc'),
+      configured: hasUpstash,
+      envVars: ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'],
+    },
+  ];
+
+  const renderBadge = (configured: boolean) =>
+    configured ? (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-xs font-semibold shrink-0">
+        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>{t('configured')}</span>
+      </span>
+    ) : (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#FEF8E7] border border-[#F3D999] text-[#9A6700] text-xs font-semibold shrink-0">
+        <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>{t('notConfigured')}</span>
+      </span>
+    );
 
   return (
-    <div className="space-y-6 max-w-4xl relative">
-      <div className="pb-4 border-b border-zinc-200">
-        <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">{t('title')}</h1>
-        <p className="text-sm text-zinc-500 mt-1">{t('subtitle')}</p>
+    <div className="space-y-6 max-w-4xl">
+      <div className="pb-4 border-b border-[#E5E5E0]">
+        <h1 className="text-2xl font-semibold text-[#111827] tracking-tight">
+          {t('title')}
+        </h1>
+        <p className="text-sm text-[#4B5563] mt-1">{t('subtitle')}</p>
       </div>
 
-      <div className="bg-white rounded-lg border border-zinc-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-zinc-200 flex items-center gap-3 bg-zinc-50/50">
-          <Bell className="w-4 h-4 text-zinc-500" />
+      {/* Honest Server-Env Notice */}
+      <div className="flex items-start gap-3 p-4 rounded-[10px] bg-[#EEF4FC] border border-[#C7DDF8] text-[#0B489A] text-sm">
+        <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="leading-relaxed">{t('envReadOnlyNotice')}</p>
+      </div>
+
+      {/* Platform Integrations */}
+      <section className="bg-white rounded-[10px] border border-[#E5E5E0] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E5E5E0] flex items-center gap-3 bg-[#F4F4F1]">
+          <Server className="w-4 h-4 text-[#0B489A]" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-semibold text-zinc-900">{t('general')}</h2>
-            <p className="text-xs text-zinc-500">{t('generalDesc')}</p>
+            <h2 className="text-sm font-semibold text-[#111827]">
+              {t('platformIntegrations')}
+            </h2>
+            <p className="text-xs text-[#6B7280]">
+              {t('platformIntegrationsDesc')}
+            </p>
           </div>
         </div>
-        
-        <div className="p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-zinc-200 rounded-lg hover:border-zinc-300 transition-all">
-            <div>
-              <h3 className="font-semibold text-zinc-900 text-sm">{t('emailNotifications')}</h3>
-              <p className="text-xs text-zinc-500 mt-0.5">{t('emailNotificationsDesc')}</p>
-            </div>
-            <label className="relative inline-flex items-center cursor-pointer shrink-0">
-              <input type="checkbox" className="sr-only peer" checked={emailEnabled} onChange={() => setEmailEnabled(!emailEnabled)} />
-              <div className="w-9 h-5 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-black"></div>
-            </label>
-          </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-zinc-200 rounded-lg hover:border-zinc-300 transition-all">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-zinc-900 text-sm">{t('telegramAlerts')}</h3>
-                <span className="px-1.5 py-0.5 bg-black text-white text-[10px] font-semibold uppercase tracking-wider rounded">Pro</span>
-              </div>
-              <p className="text-xs text-zinc-500 mt-0.5">{t('telegramAlertsDesc')}</p>
-            </div>
-            <button 
-              onClick={() => setIsBotModalOpen(true)}
-              className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-medium rounded-md transition-colors text-xs shrink-0 border border-zinc-200 shadow-sm"
+        <div className="divide-y divide-[#E5E5E0]">
+          {integrations.map((item) => (
+            <div
+              key={item.id}
+              className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
             >
-              {t('connectBot')}
-            </button>
-          </div>
-        </div>
-
-        <div className="p-4 bg-zinc-50/80 border-t border-zinc-200 flex justify-end">
-          <button 
-            onClick={handleSave}
-            disabled={isSaving}
-            className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-md font-medium text-sm hover:bg-zinc-800 transition-all focus:ring-2 focus:ring-zinc-400 focus:ring-offset-1 disabled:opacity-70"
-          >
-            <Save className="w-4 h-4" />
-            {isSaving ? 'Saving...' : t('save')}
-          </button>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-lg border border-zinc-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-zinc-200 flex items-center gap-3 bg-zinc-50/50">
-          <Server className="w-4 h-4 text-zinc-500" />
-          <div>
-            <h2 className="text-sm font-semibold text-zinc-900">{t('platformIntegrations')}</h2>
-            <p className="text-xs text-zinc-500">{t('platformIntegrationsDesc')}</p>
-          </div>
-        </div>
-        
-        <div className="p-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 border border-zinc-200 rounded-lg shadow-sm bg-white">
-              <h4 className="font-semibold text-zinc-900 mb-0.5 text-sm">{t('supabaseCRM')}</h4>
-              <p className="text-xs text-zinc-500 mb-3">{t('supabaseCRMDesc')}</p>
-              <span className="px-2 py-0.5 bg-zinc-100 text-zinc-700 font-medium text-[10px] rounded border border-zinc-200">{t('connected')}</span>
-            </div>
-            <div className="p-4 border border-zinc-200 rounded-lg shadow-sm bg-white">
-              <h4 className="font-semibold text-zinc-900 mb-0.5 text-sm">{t('resendEmails')}</h4>
-              <p className="text-xs text-zinc-500 mb-3">{t('resendEmailsDesc')}</p>
-              <span className="px-2 py-0.5 bg-zinc-100 text-zinc-700 font-medium text-[10px] rounded border border-zinc-200">{t('connected')}</span>
-            </div>
-            <div className="p-4 border border-zinc-200 rounded-lg shadow-sm bg-white">
-              <h4 className="font-semibold text-zinc-900 mb-0.5 text-sm">{t('posthog')}</h4>
-              <p className="text-xs text-zinc-500 mb-3">{t('posthogDesc')}</p>
-              <span className="px-2 py-0.5 bg-zinc-100 text-zinc-700 font-medium text-[10px] rounded border border-zinc-200">{t('connected')}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {isBotModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setIsBotModalOpen(false)} />
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-xl shadow-2xl relative z-10 border border-zinc-200 overflow-hidden">
-              <div className="p-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
-                <h3 className="font-semibold text-zinc-900">{t('telegramAlerts')}</h3>
-                <button onClick={() => setIsBotModalOpen(false)} className="text-zinc-400 hover:text-zinc-600"><X className="w-4 h-4" /></button>
-              </div>
-              <div className="p-6">
-                <p className="text-sm text-zinc-600 mb-4 font-medium">To connect the Telegram bot, please run the setup script provided in the documentation.</p>
-                <div className="bg-zinc-900 text-zinc-300 p-3 rounded-md text-xs font-mono overflow-x-auto mb-6 shadow-inner">
-                  npx @salam/cli init telegram
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-[#111827]">
+                  {item.name}
+                </h3>
+                <p className="text-xs text-[#4B5563] mt-1 leading-relaxed">
+                  {item.description}
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-[#6B7280]">
+                    {t('envVarLabel')}:
+                  </span>
+                  {item.envVars.map((envKey) => (
+                    <code
+                      key={envKey}
+                      className="font-mono text-[11px] px-1.5 py-0.5 rounded-[4px] bg-[#F4F4F1] border border-[#E5E5E0] text-[#111827]"
+                    >
+                      {envKey}
+                    </code>
+                  ))}
                 </div>
-                <button onClick={() => setIsBotModalOpen(false)} className="w-full py-2 bg-black hover:bg-zinc-800 text-white font-medium rounded-md text-sm transition-colors">Done</button>
               </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+              {renderBadge(item.configured)}
+            </div>
+          ))}
+        </div>
+      </section>
 
+      {/* Security & Rate Limiting Guardrails */}
+      <section className="bg-white rounded-[10px] border border-[#E5E5E0] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E5E5E0] flex items-center gap-3 bg-[#F4F4F1]">
+          <ShieldCheck className="w-4 h-4 text-[#0B489A]" aria-hidden="true" />
+          <div>
+            <h2 className="text-sm font-semibold text-[#111827]">
+              {t('securitySectionTitle')}
+            </h2>
+            <p className="text-xs text-[#6B7280]">
+              {t('securitySectionDesc')}
+            </p>
+          </div>
+        </div>
+
+        <div className="divide-y divide-[#E5E5E0]">
+          {securityControls.map((item) => (
+            <div
+              key={item.id}
+              className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+            >
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-[#111827]">
+                  {item.name}
+                </h3>
+                <p className="text-xs text-[#4B5563] mt-1 leading-relaxed">
+                  {item.description}
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  {item.envVars.map((envKey) => (
+                    <code
+                      key={envKey}
+                      className="font-mono text-[11px] px-1.5 py-0.5 rounded-[4px] bg-[#F4F4F1] border border-[#E5E5E0] text-[#111827]"
+                    >
+                      {envKey}
+                    </code>
+                  ))}
+                </div>
+              </div>
+              {renderBadge(item.configured)}
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
