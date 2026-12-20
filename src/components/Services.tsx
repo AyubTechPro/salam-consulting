@@ -1,90 +1,64 @@
-"use client";
+'use client';
 
 import { useTranslations } from 'next-intl';
-import { motion } from 'framer-motion';
-import { BookOpen, MapPin, CheckCircle, FileText, Award, Plane } from 'lucide-react';
 
-const servicesData = [
-  { id: 'consultation', icon: BookOpen, size: 'col-span-1 md:col-span-2 lg:col-span-2' },
-  { id: 'selection', icon: MapPin, size: 'col-span-1 md:col-span-1 lg:col-span-1' },
-  { id: 'admission', icon: CheckCircle, size: 'col-span-1 md:col-span-1 lg:col-span-1' },
-  { id: 'documentation', icon: FileText, size: 'col-span-1 md:col-span-1 lg:col-span-1' },
-  { id: 'scholarship', icon: Award, size: 'col-span-1 md:col-span-1 lg:col-span-2' },
-  { id: 'visa', icon: FileText, size: 'col-span-1 md:col-span-1 lg:col-span-1' },
-  { id: 'predeparture', icon: Plane, size: 'col-span-1 md:col-span-1 lg:col-span-4' },
-];
+const SERVICE_STAGES = [
+  'consultation',
+  'selection',
+  'admission',
+  'documentation',
+  'scholarship',
+  'visa',
+  'predeparture',
+] as const;
 
 export default function Services() {
   const t = useTranslations('Services');
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as const } }
-  };
-
   return (
-    <section className="py-16 md:py-32 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto bg-white w-full" id="services">
-      
-      <div className="max-w-3xl mb-24 mx-auto text-center">
-        <motion.h2 
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeUp}
-          className="text-5xl md:text-7xl font-black tracking-tighter text-slate-900 mb-6 drop-shadow-sm"
-        >
-          {t('title')}
-        </motion.h2>
-        <motion.p 
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeUp}
-          transition={{ delay: 0.1 }}
-          className="text-xl md:text-2xl text-slate-500 font-medium tracking-wide"
-        >
-          {t('subtitle')}
-        </motion.p>
-      </div>
+    <section
+      id="services"
+      className="py-16 md:py-24 bg-white border-b border-[#E5E5E0]"
+    >
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mb-12 md:mb-16">
+          <h2 className="font-editorial text-[1.75rem] sm:text-[2.25rem] lg:text-[2.75rem] font-semibold leading-[1.15] tracking-[-0.015em] text-[#111827] text-balance">
+            {t('title')}
+          </h2>
+          <p className="mt-3 text-base sm:text-lg text-[#4B5563] leading-relaxed max-w-[58ch]">
+            {t('subtitle')}
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 auto-rows-fr">
-        {servicesData.map((service, index) => {
-          const Icon = service.icon;
-          const isLarge = service.size.includes('col-span-2') || service.size.includes('col-span-4');
-          
-          return (
-            <motion.div
-              key={service.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1, duration: 0.7, ease: "easeOut" as const }}
-              className={`${service.size} group relative bg-white border border-slate-200 overflow-hidden flex flex-col justify-between p-6 md:p-10 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-blue-200 min-h-[280px] lg:min-h-[320px] rounded-2xl`}
-            >
-              {/* Subtle top border accent on hover */}
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              {/* Icon & Number */}
-              <div className="relative z-10 flex justify-between items-start mb-12">
-                <div className={`w-12 h-12 flex items-center justify-center text-blue-600 bg-blue-50/50 rounded-xl group-hover:scale-110 group-hover:bg-blue-50 transition-all duration-300`}>
-                  <Icon className="w-6 h-6" />
+        {/* Genuine 7-stage sequential advisory roadmap */}
+        <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#E5E5E0] rounded-2xl overflow-hidden bg-white">
+          {SERVICE_STAGES.map((stage, index) => {
+            const cleanTitle = t(`items.${stage}.title`).replace(/^\d+\.\s*/, '');
+            const isLastWide = index === SERVICE_STAGES.length - 1;
+            return (
+              <li
+                key={stage}
+                className={`p-6 sm:p-8 border-r border-b border-[#E5E5E0] flex flex-col justify-between bg-[#FBFBF9] hover:bg-white transition-colors ${
+                  isLastWide ? 'md:col-span-2 lg:col-span-3 bg-[#EEF4FC]/45' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-4 mb-5">
+                  <span className="font-mono text-xs font-semibold text-[#0B489A] bg-[#EEF4FC] border border-[#C7DDF8] px-2.5 py-1 rounded-md tabular-nums">
+                    {String(index + 1).padStart(2, '0')} / 07
+                  </span>
                 </div>
-                <div className="text-4xl font-black text-slate-50 group-hover:text-blue-50 transition-colors duration-300 tracking-tighter select-none">
-                  0{index + 1}
+                <div>
+                  <h3 className="text-lg sm:text-xl font-semibold text-[#111827] tracking-[-0.01em]">
+                    {cleanTitle}
+                  </h3>
+                  <p className="mt-2.5 text-[15px] text-[#4B5563] leading-relaxed max-w-[60ch]">
+                    {t(`items.${stage}.description`)}
+                  </p>
                 </div>
-              </div>
-
-              {/* Text Content */}
-              <div className="relative z-10 mt-auto">
-                <h3 className={`font-bold text-slate-900 tracking-tight mb-3 ${isLarge ? 'text-3xl' : 'text-2xl'}`}>
-                  {t(`items.${service.id}.title`).replace(/^\d+\.\s*/, '')}
-                </h3>
-                <p className={`text-slate-500 font-medium leading-relaxed ${isLarge ? 'text-lg max-w-md' : 'text-base'}`}>
-                  {t(`items.${service.id}.description`)}
-                </p>
-              </div>
-            </motion.div>
-          );
-        })}
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

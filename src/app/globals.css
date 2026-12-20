@@ -1,63 +1,120 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #FBFBF9;
+  --foreground: #111827;
+  --surface-pure: #FFFFFF;
+  --surface-muted: #F4F4F1;
+  --surface-subtle: #ECECE7;
+  --border-hairline: #E5E5E0;
+  --border-strong: #CFCFC7;
+  --cobalt: #0B489A;
+  --cobalt-hover: #083675;
+  --cobalt-tint: #EEF4FC;
+  --midnight: #0A192F;
+  --gold: #9A6700;
+  --gold-bg: #FEF8E7;
+  --gold-border: #F3D999;
+  --ink-primary: #111827;
+  --ink-secondary: #4B5563;
+  --ink-muted: #6B7280;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cobalt: var(--cobalt);
+  --color-midnight: var(--midnight);
+  --color-gold: var(--gold);
+  --font-display: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
   }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-ibm-plex-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  -webkit-tap-highlight-color: transparent;
-  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-tap-highlight-color: rgba(11, 72, 154, 0.08);
+  overflow-x: clip;
 }
 
-@media (max-width: 768px) {
-  body {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
-  }
+::selection {
+  background-color: #EEF4FC;
+  color: #0A192F;
 }
 
-/* Silicon Valley style sleek scrollbar */
+input,
+textarea,
+select {
+  caret-color: #0B489A;
+}
+
+section[id],
+div[id] {
+  scroll-margin-top: 96px;
+}
+
+.font-editorial {
+  font-family: var(--font-source-serif), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined scrollbar aligned with editorial paper palette */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #F4F4F1;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #CFCFC7;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9CA3AF;
 }
 
-/* Hide scrollbar for elements with custom-scrollbar class but keep functionality */
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: #D6D6CE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

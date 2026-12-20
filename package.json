@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:media": "node scripts/check-media-budget.mjs",
     "verify:smoke": "node scripts/smoke-verify.mjs",
     "verify": "node scripts/verify.mjs"
   },

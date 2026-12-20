@@ -1,29 +1,29 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
+import { ArrowLeft } from 'lucide-react';
 
 export default function NotFound() {
+  const t = useTranslations('Common');
+
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen bg-white font-sans p-4 text-center selection:bg-blue-500/30">
-      
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e7eb_1px,transparent_1px),linear-gradient(to_bottom,#e5e7eb_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-60 pointer-events-none" />
-      
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none mix-blend-multiply" />
-      
-      <div className="relative z-10 bg-white border border-slate-200 p-12 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-w-md w-full">
-        <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-8 border border-blue-100 shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
-        </div>
-        
-        <h1 className="text-4xl font-black text-slate-900 tracking-tight mb-4">404</h1>
-        <h2 className="text-xl font-bold text-slate-800 mb-4">Page Not Found</h2>
-        <p className="text-slate-500 font-medium mb-8">
-          The page you are looking for does not exist or has been moved.
+    <main className="flex flex-col items-center justify-center min-h-[75vh] bg-[#FBFBF9] px-4 py-24 text-center">
+      <div className="bg-white border border-[#E5E5E0] rounded-2xl p-8 sm:p-12 max-w-md w-full shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
+        <p className="font-mono text-xs font-semibold text-[#0B489A] tabular-nums mb-3">
+          {t('notFoundSubtitle')}
         </p>
-        
-        <Link 
-          href="/" 
-          className="inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-slate-800 transition-colors shadow-sm w-full"
+        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#111827] tracking-[-0.02em] mb-3">
+          {t('notFoundTitle')}
+        </h1>
+        <p className="text-[15px] text-[#4B5563] leading-relaxed mb-8">
+          {t('notFoundDescription')}
+        </p>
+
+        <Link
+          href="/"
+          className="inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-[#0B489A] text-white text-sm font-semibold hover:bg-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
         >
-          Return Home
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <span>{t('returnHome')}</span>
         </Link>
       </div>
     </main>

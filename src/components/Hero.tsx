@@ -1,81 +1,122 @@
-"use client";
+'use client';
 
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { Link } from '@/i18n/routing';
-import { motion, Variants } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Compass, MapPin } from 'lucide-react';
 
 export default function Hero() {
   const t = useTranslations('Hero');
 
-  // Parent container variant for staggering children
-  const container = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.2
-      }
-    }
-  };
-
-  // Vercel-style subtle fade up variant for individual elements
-  const item: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } }
-  };
+  const facts = [
+    { label: t('facts.foundedLabel'), value: t('facts.foundedValue') },
+    { label: t('facts.corridorsLabel'), value: t('facts.corridorsValue') },
+    { label: t('facts.tracksLabel'), value: t('facts.tracksValue') },
+    { label: t('facts.languagesLabel'), value: t('facts.languagesValue') },
+  ];
 
   return (
-    <section className="relative flex flex-col items-center justify-center min-h-screen px-4 overflow-hidden pt-24 bg-[#FAFAFA]">
-      {/* Vercel-style clean subtle glow */}
-      <div className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40 mix-blend-multiply" />
+    <section className="pt-24 pb-16 md:pt-32 md:pb-24 bg-[#FBFBF9] border-b border-[#E5E5E0]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Editorial Lead Column */}
+          <div className="lg:col-span-7 min-w-0">
+            <h1 className="font-editorial text-[2.35rem] sm:text-[3.15rem] lg:text-[4rem] font-semibold leading-[1.08] tracking-[-0.025em] text-[#111827] text-balance">
+              {t('title')}
+            </h1>
 
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={container}
-        className="z-10 flex flex-col items-center w-full"
-      >
+            <p className="mt-6 text-lg md:text-[1.1875rem] leading-[1.65] text-[#4B5563] max-w-[58ch]">
+              {t('description')}
+            </p>
 
+            <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+              <a
+                href="#pathfinder"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#0B489A] text-white text-[15px] font-semibold hover:bg-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
+              >
+                <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{t('pathfinderBtn')}</span>
+              </a>
 
-        <motion.h1 
-          variants={item}
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black tracking-tight text-center max-w-5xl leading-[1.15] sm:leading-[1.1] md:leading-[1.05] px-2 text-slate-900"
-        >
-          {/* Apply a premium, deep gradient to the text */}
-          <span className="text-transparent bg-clip-text bg-gradient-to-b from-slate-900 to-slate-700 drop-shadow-sm">
-            {t('title')}
-          </span>
-        </motion.h1>
+              <Link
+                href="/study-abroad"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-[#CFCFC7] bg-white text-[#111827] text-[15px] font-semibold hover:bg-[#F4F4F1] hover:border-[#9CA3AF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
+              >
+                <span>{t('secondaryBtn')}</span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-[#0B489A]" aria-hidden="true" />
+              </Link>
+            </div>
 
-        <motion.p 
-          variants={item}
-          className="mt-8 text-lg md:text-xl text-center max-w-2xl text-slate-600 font-medium tracking-wide"
-        >
-          {t('description')}
-        </motion.p>
+            {/* Verifiable Institutional Facts Strip (Zero Fake KPIs) */}
+            <dl className="mt-12 pt-8 border-t border-[#E5E5E0] grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5">
+              {facts.map((fact) => (
+                <div key={fact.label} className="min-w-0">
+                  <dt className="text-xs font-medium text-[#6B7280]">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-1 text-sm font-semibold text-[#111827] tabular-nums">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-        <motion.div 
-          variants={item}
-          className="mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto px-4 sm:px-0"
-        >
-          <Link 
-            href="/contact" 
-            className="w-full sm:w-auto group relative flex items-center justify-center gap-2 bg-blue-600 text-white px-8 py-3.5 rounded-full text-base font-semibold hover:bg-blue-700 transition-all active:scale-95 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_8px_20px_rgba(37,99,235,0.25)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.1),0_12px_24px_rgba(37,99,235,0.35)]"
-          >
-            {t('primaryBtn')} 
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-          <Link 
-            href="/study-abroad" 
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors shadow-sm active:scale-95"
-          >
-            {t('secondaryBtn')}
-          </Link>
-        </motion.div>
-      </motion.div>
+          {/* Composed Editorial Photography Frame */}
+          <div className="lg:col-span-5 min-w-0">
+            <div className="bg-white border border-[#E5E5E0] rounded-2xl p-2.5 shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
+              <div className="grid grid-cols-12 gap-2.5">
+                <div className="col-span-7 relative aspect-[4/5] rounded-xl overflow-hidden bg-[#0A192F]">
+                  <Image
+                    src="/destinations/korea.webp"
+                    alt={t('photoCaptionTitle')}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 58vw, 24vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="col-span-5 flex flex-col gap-2.5">
+                  <div className="relative flex-1 min-h-[140px] rounded-xl overflow-hidden bg-[#0A192F]">
+                    <Image
+                      src="/partners/event-09.webp"
+                      alt={t('photoCaptionTitle')}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 38vw, 18vw"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                  <div className="relative flex-1 min-h-[140px] rounded-xl overflow-hidden bg-[#0A192F]">
+                    <Image
+                      src="/destinations/turkiye.webp"
+                      alt={t('photoCaptionTitle')}
+                      fill
+                      sizes="(max-width: 1024px) 38vw, 18vw"
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-3 pt-3.5 pb-1.5 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#111827] leading-snug">
+                    {t('photoCaptionTitle')}
+                  </p>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6B7280]">
+                    <MapPin className="w-3.5 h-3.5 text-[#0B489A] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t('photoCaptionLocation')}</span>
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-[11px] font-medium text-[#0B489A] bg-[#EEF4FC] px-2.5 py-1 rounded-md">
+                  TJ · 734001
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

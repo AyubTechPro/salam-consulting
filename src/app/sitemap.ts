@@ -1,29 +1,31 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
+import { SITE_URL } from '@/lib/seo';
+
+const PUBLIC_ROUTES = ['', '/study-abroad', '/contact'] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www.salamconsultingedu.com';
-  
-  // The core pages of the platform
-  const routes = [
-    '',
-    '/study-abroad',
-    '/contact',
-  ];
+  const lastModified = new Date();
+  const entries: MetadataRoute.Sitemap = [];
 
-  const sitemapEntries: MetadataRoute.Sitemap = [];
+  for (const locale of routing.locales) {
+    for (const route of PUBLIC_ROUTES) {
+      const languages: Record<string, string> = {};
+      for (const altLocale of routing.locales) {
+        languages[altLocale] = `${SITE_URL}/${altLocale}${route}`;
+      }
 
-  // Generate URLs for all supported languages
-  routing.locales.forEach((locale) => {
-    routes.forEach((route) => {
-      sitemapEntries.push({
-        url: `${baseUrl}/${locale}${route}`,
-        lastModified: new Date(),
-        changeFrequency: route === '' ? 'daily' : 'weekly',
-        priority: route === '' ? 1 : 0.8,
+      entries.push({
+        url: `${SITE_URL}/${locale}${route}`,
+        lastModified,
+        changeFrequency: route === '' ? 'weekly' : 'monthly',
+        priority: route === '' ? 1.0 : 0.85,
+        alternates: {
+          languages,
+        },
       });
-    });
-  });
+    }
+  }
 
-  return sitemapEntries;
+  return entries;
 }

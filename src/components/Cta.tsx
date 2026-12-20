@@ -1,51 +1,43 @@
-"use client";
+'use client';
 
 import { useTranslations } from 'next-intl';
-import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 
 export default function Cta() {
-  const t = useTranslations();
-  const ctaT = useTranslations('Cta');
+  const tHero = useTranslations('Hero');
+  const tCta = useTranslations('Cta');
 
   return (
-    <section className="py-16 md:py-32 px-4 sm:px-6 lg:px-8 w-full bg-[#0a192f] text-white relative overflow-hidden">
-      {/* Vercel-style clean subtle grid on dark background */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20" />
-      <div className="max-w-4xl mx-auto text-center relative z-10">
-        <motion.h2 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tight mb-6"
-        >
-          {ctaT('title')}
-        </motion.h2>
-        <motion.p 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-          className="text-xl text-slate-300 font-normal tracking-wide mb-10 max-w-2xl mx-auto"
-        >
-          {ctaT('description')}
-        </motion.p>
-        
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-        >
-          <Link 
-            href="/contact" 
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white text-slate-900 px-8 py-4 rounded-full text-lg font-bold hover:bg-slate-100 transition-colors active:scale-95 group shadow-sm"
-          >
-            {t('Hero.primaryBtn')}
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </motion.div>
+    <section className="py-16 md:py-24 bg-[#0A192F] text-white">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-8 min-w-0">
+            <h2 className="font-editorial text-[2rem] sm:text-[2.5rem] lg:text-[3rem] font-semibold leading-[1.14] tracking-[-0.02em] text-white text-balance">
+              {tCta('title')}
+            </h2>
+            <p className="mt-4 text-base sm:text-lg text-[#CBD5E1] leading-relaxed max-w-[58ch]">
+              {tCta('description')}
+            </p>
+          </div>
+
+          <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center lg:items-stretch xl:items-center lg:justify-end gap-3">
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-white text-[#0A192F] text-[15px] font-semibold hover:bg-[#EEF4FC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F]"
+            >
+              <span>{tHero('primaryBtn')}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/study-abroad"
+              className="inline-flex items-center justify-center px-6 py-3.5 rounded-lg border border-white/25 text-white text-[15px] font-semibold hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F]"
+            >
+              {tHero('secondaryBtn')}
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );

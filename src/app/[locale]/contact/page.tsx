@@ -1,8 +1,31 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import Contact from '@/components/Contact';
+import { buildLocalizedMetadata } from '@/lib/seo';
+import { routing } from '@/i18n/routing';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const safeLocale = routing.locales.includes(locale as 'en' | 'ru' | 'tg')
+    ? locale
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale: safeLocale, namespace: 'Metadata' });
+
+  return buildLocalizedMetadata({
+    locale: safeLocale,
+    routePath: '/contact',
+    title: t('contactTitle'),
+    description: t('contactDescription'),
+  });
+}
 
 export default function ContactPage() {
   return (
-    <main className="flex min-h-screen flex-col bg-white font-sans selection:bg-blue-500/30">
+    <main className="flex min-h-screen flex-col bg-[#FBFBF9] font-sans">
       <Contact />
     </main>
   );

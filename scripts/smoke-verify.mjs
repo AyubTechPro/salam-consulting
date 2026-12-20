@@ -62,14 +62,20 @@ async function run() {
   try {
     await waitForServer(baseUrl);
 
-    // 1. Public pages & security headers
+    // 1. Public pages, SEO endpoints & security headers
     const publicRoutes = [
       '/en',
       '/ru',
       '/tg',
       '/en/study-abroad',
+      '/ru/study-abroad',
+      '/tg/study-abroad',
       '/en/contact',
+      '/ru/contact',
+      '/tg/contact',
       '/en/admin/login',
+      '/sitemap.xml',
+      '/robots.txt',
     ];
 
     for (const route of publicRoutes) {
@@ -78,6 +84,22 @@ async function run() {
         res.status === 200,
         `Expected HTTP 200 on ${route}, got ${res.status}`
       );
+
+      if (route === '/en' || route === '/ru' || route === '/tg') {
+        const html = await res.text();
+        assert(
+          html.includes('EducationalOrganization'),
+          `Missing EducationalOrganization JSON-LD on ${route}`
+        );
+        assert(
+          html.includes('hrefLang="tg"') || html.includes('hreflang="tg"'),
+          `Missing Tajik hreflang alternate on ${route}`
+        );
+        assert(
+          html.includes('id="pathfinder"'),
+          `Missing Interactive Pathfinder section on ${route}`
+        );
+      }
 
       if (route === '/en') {
         assert(

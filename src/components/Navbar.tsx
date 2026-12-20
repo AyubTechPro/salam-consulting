@@ -1,116 +1,380 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname, useRouter, Link, routing } from '@/i18n/routing';
-import { ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, Globe, Menu, X, Check, ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 
-const languages = [
-  { code: 'en', name: 'English', flag: '🇺🇸' },
-  { code: 'ru', name: 'Русский', flag: '🇷🇺' },
-  { code: 'tg', name: 'Тоҷикӣ', flag: '🇹🇯' },
-];
+const LANGUAGES = [
+  { code: 'tg', short: 'TG', native: 'Тоҷикӣ' },
+  { code: 'ru', short: 'RU', native: 'Русский' },
+  { code: 'en', short: 'EN', native: 'English' },
+] as const;
 
 export default function Navbar() {
   const t = useTranslations('Navbar');
+  const tCommon = useTranslations('Common');
+  const tFooter = useTranslations('Footer');
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+
   const [isLangOpen, setIsLangOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        langMenuRef.current &&
+        !langMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsLangOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsLangOpen(false);
+        setIsMobileOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isMobileOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileOpen]);
 
   if (pathname.includes('/admin')) {
     return null;
   }
 
-  const currentLang = languages.find(l => l.code === locale) || languages.find(l => l.code === routing.defaultLocale) || languages[0];
+  const currentLang =
+    LANGUAGES.find((l) => l.code === locale) ??
+    LANGUAGES.find((l) => l.code === routing.defaultLocale) ??
+    LANGUAGES[0];
 
-  const changeLanguage = (locale: string) => {
-    router.replace(pathname, { locale });
+  const changeLanguage = (nextLocale: string) => {
     setIsLangOpen(false);
+    setIsMobileOpen(false);
+    if (nextLocale !== locale) {
+      router.replace(pathname, { locale: nextLocale });
+    }
   };
 
   const navLinks = [
-    { name: t('home'), href: '/' },
-    { name: t('destinations'), href: '/study-abroad' },
-    { name: t('contact'), href: '/contact' },
+    { name: t('home'), href: '/' as const, isActive: pathname === '/' },
+    {
+      name: t('destinations'),
+      href: '/study-abroad' as const,
+      isActive: pathname.startsWith('/study-abroad'),
+    },
+    {
+      name: t('contact'),
+      href: '/contact' as const,
+      isActive: pathname.startsWith('/contact'),
+    },
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 py-5 bg-white/80 backdrop-blur-xl border-b border-slate-200">
-      
-      {/* Left: Logo (Large and Original) */}
-      <div className="flex items-center w-auto md:w-1/4">
-        <Link href="/" className="hover:scale-[1.02] transition-transform">
-          <Image 
-            src="/logo/salamconsulting-logo-original.svg" 
-            alt="Salam Consulting Logo" 
-            width={240} 
-            height={60}
-            priority
-            className="h-12 w-auto drop-shadow-sm" 
-          />
-        </Link>
-      </div>
-
-      {/* Center: Navigation Links */}
-      <div className="hidden md:flex items-center justify-center gap-2 w-2/4">
-        {navLinks.map((link) => (
-          <Link 
-            key={link.name} 
-            href={link.href}
-            className="text-[14px] font-medium text-slate-600 hover:text-slate-900 px-4 py-2 rounded-full hover:bg-slate-100 transition-all duration-300"
-          >
-            {link.name}
-          </Link>
-        ))}
-      </div>
-
-      {/* Right: Language Switcher */}
-      <div className="flex items-center justify-end w-auto md:w-1/4">
-        {/* Premium Silicon Valley Language Switcher */}
-        <div 
-          className="relative"
-          onMouseEnter={() => setIsLangOpen(true)}
-          onMouseLeave={() => setIsLangOpen(false)}
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0]">
+        <nav
+          aria-label={tCommon('navLabel')}
+          className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3"
         >
-          <button 
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-all shadow-sm"
+          {/* Left: Brand Logo */}
+          <Link
+            href="/"
+            className="shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 rounded-md"
+            translate="no"
           >
-            <span className="text-sm font-medium text-slate-700 flex items-center gap-2">
-              <span className="text-xl leading-none">{currentLang.flag}</span>
-              <span className="uppercase tracking-widest text-xs">{currentLang.code}</span>
-            </span>
-            <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-300 ${isLangOpen ? 'rotate-180' : ''}`} />
-          </button>
+            <Image
+              src="/logo/salamconsulting-logo-original.svg"
+              alt="Salam Consulting"
+              width={196}
+              height={48}
+              priority
+              className="h-9 sm:h-10 md:h-11 w-auto"
+            />
+          </Link>
 
-          <AnimatePresence>
-            {isLangOpen && (
-              <motion.div 
-                initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-                className="absolute right-0 mt-4 w-44 bg-white/95 backdrop-blur-3xl border border-slate-200 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.1)] overflow-hidden"
+          {/* Center: Desktop Navigation Links */}
+          <div className="hidden md:flex items-center gap-1 lg:gap-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={link.isActive ? 'page' : undefined}
+                className={`px-4 py-2 text-[15px] font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
+                  link.isActive
+                    ? 'text-[#0B489A] bg-[#EEF4FC]'
+                    : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F4F1]'
+                }`}
               >
-                <div className="p-2 flex flex-col gap-1">
-                  {languages.map((lang) => (
-                    <button 
-                      key={lang.code}
-                      onClick={() => changeLanguage(lang.code)} 
-                      className={`flex items-center gap-3 px-3 py-2.5 text-sm text-left hover:bg-slate-50 rounded-lg transition-colors ${currentLang.code === lang.code ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600'}`}
-                    >
-                      <span className="text-2xl leading-none">{lang.flag}</span>
-                      <span className="tracking-wider">{lang.name}</span>
-                    </button>
-                  ))}
+                {link.name}
+              </Link>
+            ))}
+            <Link
+              href="/#pathfinder"
+              className="px-4 py-2 text-[15px] font-medium text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F4F1] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
+            >
+              {t('pathfinder')}
+            </Link>
+          </div>
+
+          {/* Right: Desktop Language Switcher & Consultation CTA */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            <div className="relative" ref={langMenuRef}>
+              <button
+                type="button"
+                onClick={() => setIsLangOpen((prev) => !prev)}
+                aria-expanded={isLangOpen}
+                aria-haspopup="listbox"
+                aria-label={tCommon('selectLanguage')}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#E5E5E0] bg-white text-[#111827] hover:border-[#CFCFC7] hover:bg-[#F4F4F1] transition-colors text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
+              >
+                <Globe className="w-4 h-4 text-[#0B489A]" aria-hidden="true" />
+                <span className="font-mono text-xs font-semibold">
+                  {currentLang.short}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#6B7280] transition-transform duration-150 ${
+                    isLangOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {isLangOpen ? (
+                <div
+                  role="listbox"
+                  aria-label={tCommon('selectLanguage')}
+                  className="absolute right-0 mt-2 w-44 bg-white border border-[#E5E5E0] rounded-xl shadow-[0_12px_32px_-8px_rgba(10,25,47,0.14)] p-1.5 z-50"
+                >
+                  {LANGUAGES.map((lang) => {
+                    const active = lang.code === currentLang.code;
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => changeLanguage(lang.code)}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
+                          active
+                            ? 'bg-[#EEF4FC] text-[#0B489A] font-semibold'
+                            : 'text-[#4B5563] hover:bg-[#F4F4F1] hover:text-[#111827]'
+                        }`}
+                      >
+                        <span>{lang.native}</span>
+                        <span className="flex items-center gap-1.5 font-mono text-xs">
+                          {lang.short}
+                          {active ? (
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : null}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              ) : null}
+            </div>
+
+            <Link
+              href="/contact"
+              className="px-4 py-2 rounded-lg bg-[#0B489A] text-white text-sm font-semibold hover:bg-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
+            >
+              {t('bookConsultation')}
+            </Link>
+          </div>
+
+          {/* Mobile Controls: Effortless 1-Tap TG/RU/EN Switcher + Drawer Toggle */}
+          <div className="flex md:hidden items-center gap-2 shrink-0">
+            <div
+              role="group"
+              aria-label={tCommon('selectLanguage')}
+              className="flex items-center bg-[#F4F4F1] border border-[#E5E5E0] rounded-lg p-0.5"
+            >
+              {LANGUAGES.map((lang) => {
+                const active = lang.code === currentLang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => changeLanguage(lang.code)}
+                    aria-pressed={active}
+                    className={`px-2 py-1 text-[11px] font-mono font-semibold rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
+                      active
+                        ? 'bg-white text-[#0B489A] shadow-[0_1px_2px_rgba(17,24,39,0.08)]'
+                        : 'text-[#4B5563] hover:text-[#111827]'
+                    }`}
+                  >
+                    {lang.short}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen((prev) => !prev)}
+              aria-expanded={isMobileOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={
+                isMobileOpen ? tCommon('closeMenu') : tCommon('openMenu')
+              }
+              className="w-10 h-10 flex items-center justify-center rounded-lg border border-[#E5E5E0] bg-white text-[#111827] hover:bg-[#F4F4F1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
+            >
+              {isMobileOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile Navigation Slide-Over Drawer */}
+      {isMobileOpen ? (
+        <div
+          id="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('menuLabel')}
+          className="md:hidden fixed inset-0 z-50 flex justify-end"
+        >
+          <button
+            type="button"
+            aria-label={tCommon('closeMenu')}
+            onClick={() => setIsMobileOpen(false)}
+            className="fixed inset-0 bg-[#0A192F]/45 backdrop-blur-[2px]"
+          />
+
+          <div className="relative z-10 w-[85vw] max-w-[320px] h-full bg-white border-l border-[#E5E5E0] shadow-[0_24px_64px_-12px_rgba(10,25,47,0.22)] flex flex-col overscroll-contain overflow-y-auto">
+            <div className="h-16 px-5 border-b border-[#E5E5E0] flex items-center justify-between">
+              <span className="font-semibold text-sm text-[#111827]" translate="no">
+                Salam Consulting
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMobileOpen(false)}
+                aria-label={tCommon('closeMenu')}
+                className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E5E0] text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F4F1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="p-5 flex-1 flex flex-col gap-6">
+              <div className="flex flex-col gap-1.5">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsMobileOpen(false)}
+                    aria-current={link.isActive ? 'page' : undefined}
+                    className={`px-3.5 py-3 rounded-lg text-base font-medium transition-colors ${
+                      link.isActive
+                        ? 'bg-[#EEF4FC] text-[#0B489A] font-semibold'
+                        : 'text-[#111827] hover:bg-[#F4F4F1]'
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+                <Link
+                  href="/#pathfinder"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="px-3.5 py-3 rounded-lg text-base font-medium text-[#111827] hover:bg-[#F4F4F1] transition-colors"
+                >
+                  {t('pathfinder')}
+                </Link>
+              </div>
+
+              <div className="border-t border-[#E5E5E0] pt-5">
+                <p className="text-xs font-semibold text-[#6B7280] mb-3">
+                  {t('languageLabel')}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {LANGUAGES.map((lang) => {
+                    const active = lang.code === currentLang.code;
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        onClick={() => changeLanguage(lang.code)}
+                        aria-pressed={active}
+                        className={`py-2.5 px-2 rounded-lg border text-center transition-colors ${
+                          active
+                            ? 'bg-[#EEF4FC] border-[#0B489A] text-[#0B489A] font-semibold'
+                            : 'bg-[#FBFBF9] border-[#E5E5E0] text-[#4B5563] hover:text-[#111827]'
+                        }`}
+                      >
+                        <span className="block font-mono text-xs font-semibold">
+                          {lang.short}
+                        </span>
+                        <span className="block text-[11px] mt-0.5 truncate">
+                          {lang.native}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="border-t border-[#E5E5E0] pt-5 flex flex-col gap-3 mt-auto">
+                <Link
+                  href="/contact"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="w-full py-3 px-4 rounded-lg bg-[#0B489A] text-white text-center text-sm font-semibold hover:bg-[#083675] transition-colors"
+                >
+                  {t('bookConsultation')}
+                </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href="https://wa.me/992940076006"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-[#E5E5E0] text-xs font-medium text-[#111827] hover:bg-[#F4F4F1] transition-colors"
+                  >
+                    <span>WhatsApp</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280]" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://t.me/salamconsultingedu"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-[#E5E5E0] text-xs font-medium text-[#111827] hover:bg-[#F4F4F1] transition-colors"
+                  >
+                    <span>Telegram</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280]" aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="text-xs text-[#6B7280] leading-relaxed">
+                  {tFooter('address')}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </nav>
+      ) : null}
+    </>
   );
 }
