@@ -96,12 +96,12 @@ export default function Navbar() {
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0]">
         <nav
           aria-label={tCommon('navLabel')}
-          className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3"
+          className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-3"
         >
           {/* Left: Brand Logo */}
           <Link
             href="/"
-            className="shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 rounded-md"
+            className="shrink-0 flex items-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 rounded-md"
             translate="no"
           >
             <Image
@@ -110,7 +110,7 @@ export default function Navbar() {
               width={196}
               height={48}
               priority
-              className="h-9 sm:h-10 md:h-11 w-auto"
+              className="h-7 sm:h-10 md:h-11 w-auto"
             />
           </Link>
 
@@ -204,8 +204,8 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile Controls: Effortless 1-Tap TG/RU/EN Switcher + Drawer Toggle */}
-          <div className="flex md:hidden items-center gap-2 shrink-0">
+          {/* Mobile Controls: Effortless 1-Tap TG/RU/EN Switcher + Drawer Toggle (>= 44x44px tap targets) */}
+          <div className="flex md:hidden items-center gap-1.5 shrink-0">
             <div
               role="group"
               aria-label={tCommon('selectLanguage')}
@@ -219,7 +219,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => changeLanguage(lang.code)}
                     aria-pressed={active}
-                    className={`px-2 py-1 text-[11px] font-mono font-semibold rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
+                    className={`min-w-[44px] min-h-[44px] flex items-center justify-center text-xs font-mono font-semibold rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
                       active
                         ? 'bg-white text-[#0B489A] shadow-[0_1px_2px_rgba(17,24,39,0.08)]'
                         : 'text-[#4B5563] hover:text-[#111827]'
@@ -239,7 +239,7 @@ export default function Navbar() {
               aria-label={
                 isMobileOpen ? tCommon('closeMenu') : tCommon('openMenu')
               }
-              className="w-10 h-10 flex items-center justify-center rounded-lg border border-[#E5E5E0] bg-white text-[#111827] hover:bg-[#F4F4F1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
+              className="w-11 h-11 flex items-center justify-center rounded-lg border border-[#E5E5E0] bg-white text-[#111827] hover:bg-[#F4F4F1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
             >
               {isMobileOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setIsMobileOpen(false)}
                 aria-label={tCommon('closeMenu')}
-                className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E5E0] text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F4F1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
+                className="w-11 h-11 flex items-center justify-center rounded-lg border border-[#E5E5E0] text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F4F1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>

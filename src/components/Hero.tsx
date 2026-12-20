@@ -69,9 +69,10 @@ export default function Hero() {
                 <div className="col-span-7 relative aspect-[4/5] rounded-xl overflow-hidden bg-[#0A192F]">
                   <Image
                     src="/destinations/korea.webp"
-                    alt={t('photoCaptionTitle')}
+                    alt={t('photoAltKorea')}
                     fill
-                    priority
+                    loading="eager"
+                    fetchPriority="high"
                     sizes="(max-width: 1024px) 58vw, 24vw"
                     className="object-cover"
                   />
@@ -80,9 +81,8 @@ export default function Hero() {
                   <div className="relative flex-1 min-h-[140px] rounded-xl overflow-hidden bg-[#0A192F]">
                     <Image
                       src="/partners/event-09.webp"
-                      alt={t('photoCaptionTitle')}
+                      alt={t('photoAltDelegation')}
                       fill
-                      priority
                       sizes="(max-width: 1024px) 38vw, 18vw"
                       className="object-cover object-top"
                     />
@@ -90,7 +90,7 @@ export default function Hero() {
                   <div className="relative flex-1 min-h-[140px] rounded-xl overflow-hidden bg-[#0A192F]">
                     <Image
                       src="/destinations/turkiye.webp"
-                      alt={t('photoCaptionTitle')}
+                      alt={t('photoAltTurkiye')}
                       fill
                       sizes="(max-width: 1024px) 38vw, 18vw"
                       className="object-cover"
@@ -99,14 +99,14 @@ export default function Hero() {
                 </div>
               </div>
 
-              <div className="px-3 pt-3.5 pb-1.5 flex items-start justify-between gap-4">
+              <div className="px-3 pt-3.5 pb-1.5 flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 sm:gap-4">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#111827] leading-snug">
                     {t('photoCaptionTitle')}
                   </p>
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6B7280]">
                     <MapPin className="w-3.5 h-3.5 text-[#0B489A] shrink-0" aria-hidden="true" />
-                    <span className="truncate">{t('photoCaptionLocation')}</span>
+                    <span>{t('photoCaptionLocation')}</span>
                   </p>
                 </div>
                 <span className="shrink-0 font-mono text-[11px] font-medium text-[#0B489A] bg-[#EEF4FC] px-2.5 py-1 rounded-md">

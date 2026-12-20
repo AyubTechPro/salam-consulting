@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { requireAdminSession } from '@/lib/auth';
+import { isSupabaseAdminConfigured } from '@/lib/supabase';
 import {
   CheckCircle2,
   AlertCircle,
@@ -28,10 +29,7 @@ export default async function SettingsPage({
 
   const t = await getTranslations({ locale, namespace: 'Admin.settings' });
 
-  const hasSupabase = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
-  );
+  const hasSupabase = isSupabaseAdminConfigured();
   const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
   const hasTelegram = Boolean(
     process.env.TELEGRAM_BOT_TOKEN?.trim() &&

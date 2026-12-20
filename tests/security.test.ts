@@ -12,6 +12,7 @@ import {
 import { resetRateLimitStore } from '@/lib/rate-limit';
 import { escapeHtml, escapeTelegramHtml, isVipEmail } from '@/lib/sanitize';
 import { isConfiguredImageUrl, isSafeHttpUrl } from '@/lib/url';
+import { getSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase';
 import { POST as loginPost } from '@/app/api/auth/login/route';
 import {
   GET as leadsGet,
@@ -435,6 +436,28 @@ describe('Static Security Invariants (Repo-wide)', () => {
       if (/FOR\s+(ALL|INSERT|UPDATE|DELETE)\b/i.test(stmt)) {
         expect(stmt).toMatch(/\bTO\s+service_role\b/i);
       }
+    }
+  });
+
+  it('rejects non-ASCII or placeholder Supabase service keys so undici never throws ByteString 500s', () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+      process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example-project.supabase.co';
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'Калиди_сервиси_supabase_placeholder';
+      expect(isSupabaseAdminConfigured()).toBe(false);
+      expect(getSupabaseAdmin()).toBeNull();
+
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'short';
+      expect(isSupabaseAdminConfigured()).toBe(false);
+
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.valid_ascii_key';
+      expect(isSupabaseAdminConfigured()).toBe(true);
+    } finally {
+      if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+      if (prevKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+      else process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
     }
   });
 });

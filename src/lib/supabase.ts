@@ -21,6 +21,23 @@ function isValidSupabaseUrl(url: string | undefined): url is string {
   }
 }
 
+function isValidSupabaseKey(key: string | undefined): key is string {
+  if (!key) return false;
+  const trimmed = key.trim();
+  if (trimmed.length < 20 || trimmed === 'placeholder-key') {
+    return false;
+  }
+  // Supabase keys (JWT / sb_secret_ / sb_publishable_) are strictly printable ASCII with no whitespace.
+  // Rejecting non-ASCII placeholder values prevents undici Headers ByteString TypeError at runtime.
+  return /^[\x21-\x7E]+$/.test(trimmed);
+}
+
+export function isSupabaseAdminConfigured(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return isValidSupabaseUrl(url) && isValidSupabaseKey(serviceKey);
+}
+
 /**
  * Returns a server-only Supabase client authenticated with SUPABASE_SERVICE_ROLE_KEY.
  * Returns null if Supabase is not configured (never falls back to placeholder hosts or anon key).
@@ -29,7 +46,7 @@ export function getSupabaseAdmin(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
-  if (!isValidSupabaseUrl(url) || !serviceKey || serviceKey === 'placeholder-key') {
+  if (!isValidSupabaseUrl(url) || !isValidSupabaseKey(serviceKey)) {
     return null;
   }
 
@@ -56,7 +73,7 @@ export function getSupabasePublic(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
-  if (!isValidSupabaseUrl(url) || !anonKey || anonKey === 'placeholder-key') {
+  if (!isValidSupabaseUrl(url) || !isValidSupabaseKey(anonKey)) {
     return getSupabaseAdmin();
   }
 

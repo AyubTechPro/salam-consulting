@@ -173,7 +173,7 @@ export default function LeadsViewSwitcher({
         {/* Table <-> Kanban Segmented Control */}
         <div
           role="group"
-          aria-label="CRM view"
+          aria-label={tLeads('viewSwitcherLabel')}
           className="inline-flex items-center self-start sm:self-auto p-0.5 bg-[#F4F4F1] rounded-[6px] border border-[#E5E5E0]"
         >
           <button
@@ -226,7 +226,7 @@ export default function LeadsViewSwitcher({
 
           <div
             role="group"
-            aria-label="Segment filter"
+            aria-label={tLeads('segmentFilterLabel')}
             className="inline-flex items-center bg-[#F4F4F1] p-0.5 rounded-[6px] border border-[#E5E5E0] self-start"
           >
             {(
@@ -298,7 +298,7 @@ export default function LeadsViewSwitcher({
           <button
             type="button"
             onClick={clearFeedback}
-            aria-label="Dismiss"
+            aria-label={tLeads('dismissNotice')}
             className="p-0.5 rounded hover:bg-black/5 transition-colors"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />

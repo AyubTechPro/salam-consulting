@@ -43,7 +43,10 @@
       "languagesValue": "TG · RU · EN"
     },
     "photoCaptionTitle": "Қабул ба донишгоҳҳои хориҷӣ ва шарикии институтсионалӣ",
-    "photoCaptionLocation": "Хиёбони Рӯдакӣ 53, Душанбе, Тоҷикистон"
+    "photoCaptionLocation": "Хиёбони Рӯдакӣ 53, Душанбе, Тоҷикистон",
+    "photoAltKorea": "Манзараи Сеул — самти таҳсил дар Кореяи Ҷанубӣ",
+    "photoAltDelegation": "Вохӯрии расмии ҳайати Salam Consulting бо донишгоҳи шарик",
+    "photoAltTurkiye": "Босфори Истанбул — самти таҳсил дар Туркия"
   },
   "Pathfinder": {
     "sectionTitle": "Интихобгари интерактивии таҳсил ва шарикӣ",
@@ -316,7 +319,8 @@
       "workspaceLabel": "Salam HQ",
       "openMenu": "Кушодани менюи паҳлӯӣ",
       "closeMenu": "Пӯшидани менюи паҳлӯӣ",
-      "adminSection": "Идоракунӣ"
+      "adminSection": "Идоракунӣ",
+      "languageSwitchLabel": "Забони интерфейси маъмур"
     },
     "login": {
       "title": "Портали Salam HQ",
@@ -380,6 +384,9 @@
       "allStatuses": "Ҳамаи марҳилаҳо",
       "tableView": "Ҷадвал",
       "kanbanView": "Канбан",
+      "viewSwitcherLabel": "Ҳолати намоиши CRM",
+      "segmentFilterLabel": "Филтри бахши мизоҷон",
+      "dismissNotice": "Пӯшидани огоҳинома",
       "filterAll": "Ҳама",
       "filterVip": "VIP / B2B",
       "filterStudent": "Донишҷӯён",

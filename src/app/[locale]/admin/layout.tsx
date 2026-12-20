@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import AdminShell from '@/components/admin/AdminShell';
+import { isSupabaseAdminConfigured } from '@/lib/supabase';
 
 export const metadata: Metadata = {
   robots: {
@@ -17,5 +18,9 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AdminShell>{children}</AdminShell>;
+  return (
+    <AdminShell isDatabaseConfigured={isSupabaseAdminConfigured()}>
+      {children}
+    </AdminShell>
+  );
 }

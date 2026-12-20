@@ -18,7 +18,11 @@ import {
 import { useTranslations } from 'next-intl';
 import { isB2BOrVipLead, type Lead } from '@/lib/crm';
 
-export function CommandPalette() {
+export function CommandPalette({
+  isDatabaseConfigured = true,
+}: {
+  isDatabaseConfigured?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loadingLeads, setLoadingLeads] = useState(false);
@@ -32,7 +36,7 @@ export function CommandPalette() {
   const tLeads = useTranslations('Admin.leads');
 
   const loadLeadsIfNeeded = useCallback(() => {
-    if (hasLoadedLeads || loadingLeads) return;
+    if (!isDatabaseConfigured || hasLoadedLeads || loadingLeads) return;
     setLoadingLeads(true);
 
     fetch('/api/admin/leads')
@@ -47,7 +51,7 @@ export function CommandPalette() {
       .finally(() => {
         setLoadingLeads(false);
       });
-  }, [hasLoadedLeads, loadingLeads]);
+  }, [isDatabaseConfigured, hasLoadedLeads, loadingLeads]);
 
   const togglePalette = useCallback(() => {
     setOpen((prev) => {
@@ -105,11 +109,12 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={togglePalette}
-        className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 bg-[#F4F4F1] hover:bg-[#ECECE7] text-[#4B5563] rounded-[6px] text-xs sm:text-sm transition-colors border border-[#E5E5E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
+        aria-label={t('search')}
+        className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center gap-2 sm:px-3 sm:py-1.5 bg-[#F4F4F1] hover:bg-[#ECECE7] text-[#4B5563] rounded-[6px] text-xs sm:text-sm transition-colors border border-[#E5E5E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
       >
-        <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="hidden sm:inline">{t('search')}</span>
-        <kbd className="font-mono text-[10px] font-semibold bg-white text-[#4B5563] px-1.5 py-0.5 rounded-[4px] border border-[#E5E5E0] ml-1 sm:ml-4">
+        <kbd className="hidden sm:inline-block font-mono text-[10px] font-semibold bg-white text-[#4B5563] px-1.5 py-0.5 rounded-[4px] border border-[#E5E5E0] ml-4">
           ⌘K
         </kbd>
       </button>

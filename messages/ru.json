@@ -43,7 +43,10 @@
       "languagesValue": "TG · RU · EN"
     },
     "photoCaptionTitle": "Международное поступление и университетские партнерства",
-    "photoCaptionLocation": "пр. Рудаки 53, Душанбе, Таджикистан"
+    "photoCaptionLocation": "пр. Рудаки 53, Душанбе, Таджикистан",
+    "photoAltKorea": "Панорама Сеула — направление обучения в Южной Корее",
+    "photoAltDelegation": "Официальная встреча делегации Salam Consulting с университетом",
+    "photoAltTurkiye": "Босфор в Стамбуле — направление обучения в Турции"
   },
   "Pathfinder": {
     "sectionTitle": "Интерактивный подбор программы и партнерства",
@@ -316,7 +319,8 @@
       "workspaceLabel": "Salam HQ",
       "openMenu": "Открыть боковое меню",
       "closeMenu": "Закрыть боковое меню",
-      "adminSection": "Админ"
+      "adminSection": "Админ",
+      "languageSwitchLabel": "Язык интерфейса администратора"
     },
     "login": {
       "title": "Портал Salam HQ",
@@ -380,6 +384,9 @@
       "allStatuses": "Все этапы",
       "tableView": "Таблица",
       "kanbanView": "Канбан",
+      "viewSwitcherLabel": "Режим просмотра CRM",
+      "segmentFilterLabel": "Фильтр сегмента клиентов",
+      "dismissNotice": "Скрыть уведомление",
       "filterAll": "Все",
       "filterVip": "VIP / B2B",
       "filterStudent": "Студенты",

@@ -43,7 +43,10 @@
       "languagesValue": "TG · RU · EN"
     },
     "photoCaptionTitle": "International University Placement & Institutional Partnerships",
-    "photoCaptionLocation": "Rudaki Ave 53, Dushanbe, Tajikistan"
+    "photoCaptionLocation": "Rudaki Ave 53, Dushanbe, Tajikistan",
+    "photoAltKorea": "Seoul skyline — South Korea study abroad destination",
+    "photoAltDelegation": "Salam Consulting international university delegation meeting",
+    "photoAltTurkiye": "Istanbul Bosphorus — Türkiye study abroad destination"
   },
   "Pathfinder": {
     "sectionTitle": "Interactive Study & Partnership Pathfinder",
@@ -316,7 +319,8 @@
       "workspaceLabel": "Salam HQ",
       "openMenu": "Open sidebar menu",
       "closeMenu": "Close sidebar menu",
-      "adminSection": "Admin"
+      "adminSection": "Admin",
+      "languageSwitchLabel": "Admin interface language"
     },
     "login": {
       "title": "Salam HQ Portal",
@@ -380,6 +384,9 @@
       "allStatuses": "All Statuses",
       "tableView": "Table",
       "kanbanView": "Kanban",
+      "viewSwitcherLabel": "CRM view mode",
+      "segmentFilterLabel": "Lead segment filter",
+      "dismissNotice": "Dismiss notification",
       "filterAll": "All",
       "filterVip": "VIP / B2B",
       "filterStudent": "Students",

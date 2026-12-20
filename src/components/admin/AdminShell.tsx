@@ -115,8 +115,10 @@ function SidebarContent({
 
 export default function AdminShell({
   children,
+  isDatabaseConfigured = true,
 }: {
   children: React.ReactNode;
+  isDatabaseConfigured?: boolean;
 }) {
   const router = useRouter();
   const params = useParams();
@@ -196,7 +198,7 @@ export default function AdminShell({
               type="button"
               onClick={() => setIsMobileOpen(false)}
               aria-label={t('closeMenu')}
-              className="absolute top-3 right-3 z-20 w-8 h-8 rounded-[6px] flex items-center justify-center text-[#4B5563] hover:bg-[#ECECE7]"
+              className="absolute top-1.5 right-1.5 z-20 w-11 h-11 rounded-[6px] flex items-center justify-center text-[#4B5563] hover:bg-[#ECECE7]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -217,17 +219,17 @@ export default function AdminShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* Sticky 56px Top Header */}
-        <header className="bg-white h-14 border-b border-[#E5E5E0] flex items-center justify-between gap-3 px-4 sm:px-6 sticky top-0 z-10">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <header className="bg-white h-14 border-b border-[#E5E5E0] flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 sticky top-0 z-10">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setIsMobileOpen(true)}
               aria-label={t('openMenu')}
-              className="md:hidden w-8 h-8 flex items-center justify-center rounded-[6px] border border-[#E5E5E0] text-[#4B5563] hover:bg-[#F4F4F1] transition-colors"
+              className="md:hidden w-11 h-11 shrink-0 flex items-center justify-center rounded-[6px] border border-[#E5E5E0] text-[#4B5563] hover:bg-[#F4F4F1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
             >
-              <Menu className="w-4 h-4" aria-hidden="true" />
+              <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-            <div className="flex items-center gap-1.5 text-sm text-[#6B7280] min-w-0">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-[#6B7280] min-w-0">
               <span className="hidden sm:inline">{t('adminSection')}</span>
               <ChevronRight
                 className="hidden sm:inline w-3.5 h-3.5 text-[#9CA3AF] shrink-0"
@@ -239,13 +241,13 @@ export default function AdminShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <CommandPalette />
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <CommandPalette isDatabaseConfigured={isDatabaseConfigured} />
 
             {/* Full Trilingual Locale Switcher: TG / RU / EN */}
             <div
               role="group"
-              aria-label="Admin language"
+              aria-label={t('languageSwitchLabel')}
               className="flex items-center gap-0.5 bg-[#F4F4F1] p-0.5 rounded-[6px] border border-[#E5E5E0]"
             >
               {ADMIN_LOCALES.map((item) => {
@@ -256,7 +258,7 @@ export default function AdminShell({
                     type="button"
                     aria-pressed={active}
                     onClick={() => switchLanguage(item.code)}
-                    className={`px-2 py-1 text-[11px] font-mono font-semibold rounded-[4px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
+                    className={`min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:px-2 md:py-1 flex items-center justify-center text-[11px] font-mono font-semibold rounded-[4px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
                       active
                         ? 'bg-white text-[#0B489A] shadow-[0_1px_2px_rgba(17,24,39,0.06)]'
                         : 'text-[#6B7280] hover:text-[#111827]'
