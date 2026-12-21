@@ -7,8 +7,9 @@ import { usePathname } from '@/i18n/routing';
 import { isWinterEditionActive } from '@/lib/winter';
 
 const STORAGE_KEY = 'salam:winter-snow-enabled';
-const FLAKE_COUNT = 28;
 const EMPTY_SUBSCRIBE = () => () => {};
+
+type FlakeKind = 'mote' | 'soft' | 'crystal';
 
 interface Flake {
   x: number;
@@ -18,22 +19,119 @@ interface Flake {
   driftPhase: number;
   driftSpeed: number;
   driftAmp: number;
+  rotation: number;
+  rotationSpeed: number;
   alpha: number;
-  tint: 'ice' | 'frost';
+  kind: FlakeKind;
+  tint: 'ice' | 'frost' | 'gold';
 }
 
 function createFlakes(width: number, height: number): Flake[] {
-  return Array.from({ length: FLAKE_COUNT }, (_, idx) => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-    radius: 1.5 + Math.random() * 2.4,
-    speedY: 0.35 + Math.random() * 0.65,
-    driftPhase: Math.random() * Math.PI * 2,
-    driftSpeed: 0.008 + Math.random() * 0.012,
-    driftAmp: 0.25 + Math.random() * 0.45,
-    alpha: 0.32 + Math.random() * 0.3,
-    tint: idx % 3 === 0 ? 'ice' : 'frost',
-  }));
+  const flakes: Flake[] = [];
+
+  // Layer 1: 18 distant delicate frost motes
+  for (let i = 0; i < 18; i++) {
+    flakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: 1.1 + Math.random() * 1.3,
+      speedY: 0.22 + Math.random() * 0.32,
+      driftPhase: Math.random() * Math.PI * 2,
+      driftSpeed: 0.006 + Math.random() * 0.008,
+      driftAmp: 0.16 + Math.random() * 0.24,
+      rotation: 0,
+      rotationSpeed: 0,
+      alpha: 0.28 + Math.random() * 0.24,
+      kind: 'mote',
+      tint: i % 4 === 0 ? 'ice' : 'frost',
+    });
+  }
+
+  // Layer 2: 12 soft mid-depth snowflakes
+  for (let i = 0; i < 12; i++) {
+    flakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: 2.2 + Math.random() * 1.8,
+      speedY: 0.42 + Math.random() * 0.45,
+      driftPhase: Math.random() * Math.PI * 2,
+      driftSpeed: 0.008 + Math.random() * 0.011,
+      driftAmp: 0.28 + Math.random() * 0.36,
+      rotation: 0,
+      rotationSpeed: 0,
+      alpha: 0.34 + Math.random() * 0.26,
+      kind: 'soft',
+      tint: i % 5 === 0 ? 'gold' : i % 2 === 0 ? 'ice' : 'frost',
+    });
+  }
+
+  // Layer 3: 8 foreground 6-arm crystalline snowflakes
+  for (let i = 0; i < 8; i++) {
+    flakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: 4.5 + Math.random() * 3.2,
+      speedY: 0.55 + Math.random() * 0.48,
+      driftPhase: Math.random() * Math.PI * 2,
+      driftSpeed: 0.007 + Math.random() * 0.01,
+      driftAmp: 0.35 + Math.random() * 0.42,
+      rotation: Math.random() * Math.PI * 2,
+      rotationSpeed: (Math.random() > 0.5 ? 1 : -1) * (0.004 + Math.random() * 0.008),
+      alpha: 0.36 + Math.random() * 0.24,
+      kind: 'crystal',
+      tint: i % 4 === 0 ? 'gold' : 'ice',
+    });
+  }
+
+  return flakes;
+}
+
+function drawCrystal(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  rotation: number,
+  strokeStyle: string
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  ctx.strokeStyle = strokeStyle;
+  ctx.lineWidth = 0.9;
+  ctx.lineCap = 'round';
+
+  for (let arm = 0; arm < 6; arm++) {
+    const angle = (arm * Math.PI) / 3;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+
+    // Main arm
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(cos * radius, sin * radius);
+    ctx.stroke();
+
+    // Subtle chevron branch at 62% of arm length
+    const bx = cos * radius * 0.62;
+    const by = sin * radius * 0.62;
+    const branchLen = radius * 0.3;
+
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(
+      bx + Math.cos(angle + 0.65) * branchLen,
+      by + Math.sin(angle + 0.65) * branchLen
+    );
+    ctx.moveTo(bx, by);
+    ctx.lineTo(
+      bx + Math.cos(angle - 0.65) * branchLen,
+      by + Math.sin(angle - 0.65) * branchLen
+    );
+    ctx.stroke();
+  }
+
+  ctx.restore();
 }
 
 function getInitialSnowPreference(): boolean {
@@ -106,24 +204,36 @@ export default function WinterSnowfall() {
         flake.y += flake.speedY;
         flake.driftPhase += flake.driftSpeed;
         flake.x += Math.sin(flake.driftPhase) * flake.driftAmp;
+        flake.rotation += flake.rotationSpeed;
 
-        if (flake.y > height + 8) {
-          flake.y = -8;
+        if (flake.y > height + 12) {
+          flake.y = -12;
           flake.x = Math.random() * width;
         }
-        if (flake.x > width + 8) {
-          flake.x = -8;
-        } else if (flake.x < -8) {
-          flake.x = width + 8;
+        if (flake.x > width + 12) {
+          flake.x = -12;
+        } else if (flake.x < -12) {
+          flake.x = width + 12;
+        }
+
+        if (flake.kind === 'crystal') {
+          const color =
+            flake.tint === 'gold'
+              ? `rgba(212, 162, 62, ${(flake.alpha * 0.72).toFixed(3)})`
+              : `rgba(11, 72, 154, ${(flake.alpha * 0.48).toFixed(3)})`;
+          drawCrystal(ctx, flake.x, flake.y, flake.radius, flake.rotation, color);
+          continue;
         }
 
         ctx.beginPath();
         ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-        // Subtle icy-cobalt & frost-slate translucency: visible on both paper and dark navy
-        ctx.fillStyle =
-          flake.tint === 'ice'
-            ? `rgba(11, 72, 154, ${(flake.alpha * 0.42).toFixed(3)})`
-            : `rgba(148, 179, 214, ${(flake.alpha * 0.72).toFixed(3)})`;
+        if (flake.tint === 'gold') {
+          ctx.fillStyle = `rgba(229, 185, 92, ${(flake.alpha * 0.65).toFixed(3)})`;
+        } else if (flake.tint === 'ice') {
+          ctx.fillStyle = `rgba(11, 72, 154, ${(flake.alpha * 0.36).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = `rgba(148, 179, 214, ${(flake.alpha * 0.72).toFixed(3)})`;
+        }
         ctx.fill();
       }
 
@@ -170,16 +280,19 @@ export default function WinterSnowfall() {
         aria-pressed={snowEnabled}
         aria-label={snowEnabled ? t('snowPause') : t('snowResume')}
         title={snowEnabled ? t('snowPause') : t('snowResume')}
-        className={`fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full border flex items-center justify-center transition-colors shadow-[0_6px_20px_-4px_rgba(10,25,47,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 print:hidden ${
+        className={`fixed bottom-5 right-5 z-40 h-10 px-3 rounded-full border flex items-center gap-1.5 transition-all shadow-[0_8px_24px_-6px_rgba(10,25,47,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 print:hidden ${
           snowEnabled
-            ? 'bg-white/95 border-[#C7DDF8] text-[#0B489A] hover:bg-[#EEF4FC]'
-            : 'bg-white/90 border-[#E5E5E0] text-[#6B7280] hover:text-[#111827] hover:border-[#CFCFC7]'
+            ? 'bg-[#0A192F]/95 border-[#E5B95C]/45 text-[#F3D999] hover:bg-[#0A192F]'
+            : 'bg-white/92 border-[#E5E5E0] text-[#6B7280] hover:text-[#111827] hover:border-[#CFCFC7]'
         }`}
       >
         <Snowflake
-          className={`w-4 h-4 ${snowEnabled ? 'opacity-100' : 'opacity-50'}`}
+          className={`w-3.5 h-3.5 shrink-0 ${snowEnabled ? 'opacity-100' : 'opacity-55'}`}
           aria-hidden="true"
         />
+        <span className="font-mono text-[11px] font-semibold tracking-wide tabular-nums">
+          {t('snowToggleLabel')}
+        </span>
       </button>
     </>
   );

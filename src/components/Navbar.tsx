@@ -10,10 +10,14 @@ import {
   X,
   Check,
   ArrowUpRight,
-  Snowflake,
 } from 'lucide-react';
 import Image from 'next/image';
-import { isWinterEditionActive } from '@/lib/winter';
+import {
+  EditorialSantaHat,
+  WinterBannerGarland,
+  WinterStarMark,
+  useIsWinterClient,
+} from '@/components/WinterOrnaments';
 
 const LANGUAGES = [
   { code: 'tg', short: 'TG', native: 'Тоҷикӣ' },
@@ -32,48 +36,6 @@ function getBannerDismissedSnapshot(): boolean {
   }
 }
 
-function EditorialSantaHat() {
-  return (
-    <svg
-      viewBox="0 0 40 30"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="pointer-events-none select-none absolute -top-[9px] -left-[5px] sm:-top-[10px] sm:-left-[6px] w-[22px] h-[17px] sm:w-[27px] sm:h-[20px] -rotate-[14deg] drop-shadow-[0_1px_1px_rgba(10,25,47,0.18)]"
-    >
-      {/* Tail & crown */}
-      <path
-        d="M7 20C9 10.5 17 5 26 7.5C30 8.6 33 11.5 34.5 14.5C30.8 14.2 28.2 14.5 26.2 16C25.2 13.8 22.8 12.6 19.8 13C16.2 13.5 13.5 16.5 12.5 20H7Z"
-        fill="#B91C1C"
-      />
-      <path
-        d="M7 20C9.5 10.8 17.2 5.4 25.5 7.4C22.2 8.2 17.2 11.5 15.2 19.5H7V20Z"
-        fill="#DC2626"
-      />
-      {/* Crisp white fur trim */}
-      <rect
-        x="4.5"
-        y="18.2"
-        width="23.5"
-        height="5.6"
-        rx="2.8"
-        fill="#FFFFFF"
-        stroke="#E5E5E0"
-        strokeWidth="1"
-      />
-      {/* Minimalist pom-pom */}
-      <circle
-        cx="35"
-        cy="14.8"
-        r="3.1"
-        fill="#FFFFFF"
-        stroke="#E5E5E0"
-        strokeWidth="0.9"
-      />
-    </svg>
-  );
-}
-
 export default function Navbar() {
   const t = useTranslations('Navbar');
   const tCommon = useTranslations('Common');
@@ -88,18 +50,12 @@ export default function Navbar() {
   const [dismissedOverride, setDismissedOverride] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
 
-  const isClient = useSyncExternalStore(
-    EMPTY_SUBSCRIBE,
-    () => true,
-    () => false
-  );
+  const isWinter = useIsWinterClient();
   const isBannerStoredDismissed = useSyncExternalStore(
     EMPTY_SUBSCRIBE,
     getBannerDismissedSnapshot,
     () => false
   );
-
-  const isWinter = isClient && isWinterEditionActive();
   const isBannerDismissed = dismissedOverride || isBannerStoredDismissed;
 
   useEffect(() => {
@@ -184,25 +140,23 @@ export default function Navbar() {
     <>
       <header className="sticky top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0] print:hidden">
         {showWinterBanner ? (
-          <div className="bg-[#0A192F] text-white border-b border-white/10">
-            <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[38px] py-1.5 flex items-center justify-between gap-3">
+          <div className="relative overflow-hidden bg-[#0A192F] text-white">
+            <WinterBannerGarland />
+            <div className="relative z-10 max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[40px] py-1.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0 text-xs sm:text-[13px] leading-snug">
-                <Snowflake
-                  className="w-3.5 h-3.5 text-[#E5B95C] shrink-0"
-                  aria-hidden="true"
-                />
-                <p className="truncate text-white/90">
+                <WinterStarMark className="w-3.5 h-3.5 text-[#E5B95C] shrink-0" />
+                <p className="truncate text-white/92">
                   <span className="font-semibold text-[#F3D999]">
                     {tWinter('bannerGreeting')}
                   </span>
-                  <span className="mx-1.5 text-white/35" aria-hidden="true">
-                    ·
+                  <span className="mx-2 text-[#E5B95C]/45" aria-hidden="true">
+                    |
                   </span>
                   <span>{tWinter('bannerMessage')}</span>
                 </p>
                 <Link
                   href="/partners-brief"
-                  className="hidden sm:inline-flex items-center gap-1 shrink-0 font-semibold text-[#F3D999] hover:text-white underline underline-offset-4 decoration-[#E5B95C]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
+                  className="hidden sm:inline-flex items-center gap-1 shrink-0 font-semibold text-[#F3D999] hover:text-white underline underline-offset-4 decoration-[#E5B95C]/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
                 >
                   <span>{tWinter('bannerCta')}</span>
                 </Link>

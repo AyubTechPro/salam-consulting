@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { MapPin, Mail, Send, MessageCircle, Clock } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
+import { useIsWinterClient } from '@/components/WinterOrnaments';
 
 const FOOTER_DESTINATIONS = [
   'korea',
@@ -19,13 +20,20 @@ export default function Footer() {
   const tDest = useTranslations('Destinations');
   const tFooter = useTranslations('Footer');
   const pathname = usePathname();
+  const isWinter = useIsWinterClient();
 
   if (pathname.includes('/admin')) {
     return null;
   }
 
   return (
-    <footer className="bg-[#0A192F] border-t border-white/10 text-white print:hidden">
+    <footer className="relative bg-[#0A192F] border-t border-white/10 text-white print:hidden">
+      {isWinter ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5B95C]/45 to-transparent"
+        />
+      ) : null}
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
         {/* 4 Balanced Executive Columns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-10 pb-12 border-b border-white/10">

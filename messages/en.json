@@ -19,7 +19,10 @@
     "bannerCta": "Partner Fact Sheet",
     "dismissBanner": "Dismiss seasonal notice",
     "snowPause": "Pause winter snowfall",
-    "snowResume": "Enable winter snowfall"
+    "snowResume": "Enable winter snowfall",
+    "heroSeasonNote": "Season's Greetings · New Year 2027",
+    "ctaSeasonNote": "Warm wishes for a successful 2027 academic year",
+    "snowToggleLabel": "2027"
   },
   "Navbar": {
     "home": "Overview",
