@@ -4,9 +4,15 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/routing';
 import { ArrowRight, FileText, MapPin } from 'lucide-react';
+import {
+  WinterStarMark,
+  useIsWinterClient,
+} from '@/components/WinterOrnaments';
 
 export default function Hero() {
   const t = useTranslations('Hero');
+  const tWinter = useTranslations('Winter');
+  const isWinter = useIsWinterClient();
 
   const facts = [
     { label: t('facts.foundedLabel'), value: t('facts.foundedValue') },
@@ -21,6 +27,17 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Editorial Lead Column */}
           <div className="lg:col-span-7 min-w-0">
+            {isWinter ? (
+              <div className="mb-5 flex items-center gap-2.5 text-xs font-medium text-[#9A6700]">
+                <WinterStarMark className="w-3.5 h-3.5 shrink-0 text-[#B47B00]" />
+                <span>{tWinter('heroSeasonNote')}</span>
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block h-px w-12 bg-gradient-to-r from-[#E5B95C]/70 to-transparent"
+                />
+              </div>
+            ) : null}
+
             <h1 className="font-editorial text-[2.25rem] sm:text-[3rem] lg:text-[3.75rem] font-semibold leading-[1.08] tracking-[-0.025em] text-[#111827] text-balance">
               {t('title')}
             </h1>
@@ -75,6 +92,12 @@ export default function Hero() {
           {/* Composed Editorial Photography Frame */}
           <div className="lg:col-span-5 min-w-0">
             <div className="relative bg-white border border-[#E5E5E0] rounded-2xl p-2.5 overflow-hidden">
+              {isWinter ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-6 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#E5B95C]/80 to-transparent"
+                />
+              ) : null}
               <div className="grid grid-cols-12 gap-2.5">
                 <div className="col-span-7 relative aspect-[4/5] rounded-xl overflow-hidden bg-[#0A192F]">
                   <Image

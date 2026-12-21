@@ -630,5 +630,16 @@
       "closePalette": "Close command palette",
       "noResults": "No matching commands or leads."
     }
+  },
+  "Winter": {
+    "bannerGreeting": "New Year 2027",
+    "bannerMessage": "Scheduling Spring and Fall 2027 Official Partnerships and Dushanbe delegations.",
+    "bannerCta": "Partner Fact Sheet",
+    "dismissBanner": "Dismiss seasonal notice",
+    "snowPause": "Pause winter snowfall",
+    "snowResume": "Enable winter snowfall",
+    "heroSeasonNote": "Season's Greetings · New Year 2027",
+    "ctaSeasonNote": "Warm wishes for a successful 2027 academic year",
+    "snowToggleLabel": "2027"
   }
 }

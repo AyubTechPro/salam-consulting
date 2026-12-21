@@ -26,3 +26,7 @@ Following the independent 360-degree Executive Product Audit (`9df53a7` vs `90bb
 7. CMS API calls `revalidatePath` across locales, and public pages merge custom CMS items with built-in items without wiping defaults.
 8. Admin CRM supports authenticated `DELETE /api/admin/leads?id=<uuid>` with inline confirmation and formula-safe UTF-8 CSV export.
 9. All verification gates pass (`npm run verify`, `npm audit --audit-level=high`) and Playwright visual audit passes on desktop (`1440x900`) and mobile (`375x812`).
+
+## Addendum: Leadership-Approved Winter 2027 Restoration & Gallery Framing Fix
+- **Approved Seasonal Edition:** Restored `src/components/WinterSnowfall.tsx`, `src/components/WinterOrnaments.tsx`, `src/lib/winter.ts`, `tests/winter.test.ts`, `.env.example` (`NEXT_PUBLIC_WINTER_THEME`), and their integration across `src/app/[locale]/layout.tsx`, `Navbar.tsx`, `Hero.tsx`, `Cta.tsx`, and `messages/{en,ru,tg}.json` — strictly preserving **zero `"MoU"` text** (`Official Partnerships` / `Официальное партнёрство` / `Шарикии расмӣ`).
+- **Per-Photo Gallery Framing:** Updated `src/components/Gallery.tsx` from blanket `object-top` to per-photo framing (`event-03` `object-contain bg-[#F4F4F1]`, `event-01` `object-[50%_75%]`, `event-12` `object-[50%_82%]`, `event-08` `object-[50%_80%]`, `event-09` `object-[50%_40%]`, `event-06` `object-[50%_55%]`) so zero faces, folders, or banner edges are clipped.

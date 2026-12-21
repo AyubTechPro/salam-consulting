@@ -17,43 +17,43 @@ const CURATED_PHOTOS: readonly {
   id: string;
   key: CuratedPhotoKey;
   src: string;
-  objectPosition: string;
+  imageClassName: string;
 }[] = [
   {
     id: '03',
     key: 'knuCooperation',
     src: '/partners/event-03.webp',
-    objectPosition: 'object-top',
+    imageClassName: 'object-contain bg-[#F4F4F1]',
   },
   {
     id: '01',
     key: 'knuSigning',
     src: '/partners/event-01.webp',
-    objectPosition: 'object-top',
+    imageClassName: 'object-cover object-[50%_75%]',
   },
   {
     id: '12',
     key: 'busanSigning',
     src: '/partners/event-12.webp',
-    objectPosition: 'object-top',
+    imageClassName: 'object-cover object-[50%_82%]',
   },
   {
     id: '08',
     key: 'tashkentTextile',
     src: '/partners/event-08.webp',
-    objectPosition: 'object-top',
+    imageClassName: 'object-cover object-[50%_80%]',
   },
   {
     id: '09',
     key: 'uzswluMeeting',
     src: '/partners/event-09.webp',
-    objectPosition: 'object-top',
+    imageClassName: 'object-cover object-[50%_40%]',
   },
   {
     id: '06',
     key: 'koreaProViza',
     src: '/partners/event-06.webp',
-    objectPosition: 'object-top',
+    imageClassName: 'object-cover object-[50%_55%]',
   },
 ] as const;
 
@@ -127,7 +127,7 @@ export default function Gallery() {
                     alt={`${title} — ${location}`}
                     fill
                     sizes="(max-width: 640px) 96vw, (max-width: 1024px) 46vw, 31vw"
-                    className={`object-cover ${photo.objectPosition} transition-transform duration-300 group-hover:scale-[1.03]`}
+                    className={`${photo.imageClassName} transition-transform duration-300 group-hover:scale-[1.03]`}
                   />
                   <div className="absolute inset-0 bg-[#0A192F]/0 group-hover:bg-[#0A192F]/18 transition-colors" />
                   <span className="absolute bottom-3 right-3 w-9 h-9 rounded-lg bg-white/95 text-[#111827] border border-[#E5E5E0] flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow-sm">
