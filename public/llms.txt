@@ -1,44 +1,44 @@
 # Salam Consulting
 
-> International University Partnerships & Study Abroad Advisory headquartered in Dushanbe, Tajikistan.
+> International university partnerships and study abroad advisory based in Dushanbe, Tajikistan.
 
-## Canonical Entity Summary
+## Company Overview
 - **Organization Name:** Salam Consulting
 - **Founded:** February 2024
 - **Founder & Managing Director:** Abdurahmonbek Akhmedov
-- **Headquarters:** Rudaki Avenue 53, Dushanbe 734001, Tajikistan
-- **Core Scope:** Official institutional representation for accredited foreign universities in Tajikistan and Central Asia, bilateral university cooperation agreements, pre-screened applicant pipelines, Dushanbe delegation hosting, and study abroad advising for students and families.
+- **Office Address:** Rudaki Avenue 53, Dushanbe 734001, Tajikistan
+- **Core Focus:** Representing accredited foreign universities in Tajikistan and Central Asia, verifying student applications before submission, hosting visiting university delegations in Dushanbe, and guiding students and families through studying abroad.
 - **Working Languages:** English, Russian, Tajik
 
-## Institutional Services (For Foreign Universities)
-1. **Official Representation and Institutional Agreements:** Formal cooperation agreements establishing accountable local university representation in Tajikistan.
-2. **Pre-Screened Applicant Pipelines and Document Review:** Structured recruitment of undergraduate, postgraduate, and foundation applicants with academic transcript checks, language readiness checks, financial preparation, and embassy dossier review in Dushanbe.
-3. **Dushanbe Campus Delegations and Education Fairs:** Local hosting of visiting university leadership and admissions officers in Dushanbe, including school visits, university meetings, logistics, and candidate interviews.
-4. **Scholarship and Academic Mobility Coordination:** Local outreach and dossier preparation for university merit tuition waivers, bilateral scholarship tracks, and inter-university exchange programs.
+## How We Work With Universities
+1. **Official Partnerships & Local Representation:** Clear cooperation or agency agreements with transparent reporting, intake planning, and a dedicated local team in Tajikistan.
+2. **Verified Student Applications:** Recruitment for bachelor's, master's, and foundation programs with in-person checks of transcripts, language scores, family tuition plans, and visa files in Dushanbe before submission.
+3. **Dushanbe Campus Visits & Education Fairs:** Local hosting for visiting rectors and admissions teams in Dushanbe, including school presentations, local university meetings, venues, and scheduled student interviews.
+4. **Scholarships & Academic Exchange:** Local outreach and application guidance for university merit tuition waivers, government scholarships, foundation tracks, and inter-university exchanges.
 
-## Study Abroad Advisory (For Students & Families)
+## Study Abroad Advising (For Students & Families)
 - **Active Study Destinations:** South Korea, Türkiye, Malaysia, China, Azerbaijan, and Uzbekistan.
-- **Advisory Services:** Consultation, university and program selection, document and translation review, application submission, scholarship guidance, visa file preparation, and pre-departure orientation from our Dushanbe office.
+- **Student Support:** Initial consultation, university and program matching, document and translation checks, direct application filing, scholarship guidance, visa preparation, and pre-departure orientation from our Dushanbe office.
 
-## Verified Institutional Activity
-- **September 2026:** Official Educational Cooperation and Student Recruitment Agreement signed with **Busan Women's University** (South Korea) in Dushanbe, Tajikistan.
-- **January 2026:** **Kangwon National University (KNU)** (South Korea) CIS Higher Education Cooperation and Official Partnership Agreement.
-- **Regional Higher Education Visits (Tashkent, Uzbekistan):** Institutional meetings with **Uzbekistan State World Languages University (UzSWLU)** and **Tashkent Institute of Textile and Light Industry**.
+## Verified University Partnerships & Visits
+- **September 2026:** Official educational cooperation and student recruitment agreement signed with **Busan Women's University** (South Korea) in Dushanbe, Tajikistan.
+- **January 2026:** **Kangwon National University (KNU)** (South Korea) CIS Higher Education Cooperation and official partnership agreement.
+- **Regional Campus Visits (Tashkent, Uzbekistan):** Meetings with **Uzbekistan State World Languages University (UzSWLU)** and **Tashkent Institute of Textile and Light Industry**.
 
-## Canonical Public URLs
+## Public URLs
 - English Overview: https://www.salamconsultingedu.com/en
 - Russian Overview: https://www.salamconsultingedu.com/ru
 - Tajik Overview: https://www.salamconsultingedu.com/tg
 - Study Abroad Guide (English): https://www.salamconsultingedu.com/en/study-abroad
-- Printable Institutional Fact Sheet (English): https://www.salamconsultingedu.com/en/partners-brief
-- Printable Institutional Fact Sheet (Russian): https://www.salamconsultingedu.com/ru/partners-brief
-- Printable Institutional Fact Sheet (Tajik): https://www.salamconsultingedu.com/tg/partners-brief
-- Contact Desk: https://www.salamconsultingedu.com/en/contact
+- Printable Partner Fact Sheet (English): https://www.salamconsultingedu.com/en/partners-brief
+- Printable Partner Fact Sheet (Russian): https://www.salamconsultingedu.com/ru/partners-brief
+- Printable Partner Fact Sheet (Tajik): https://www.salamconsultingedu.com/tg/partners-brief
+- Contact Page: https://www.salamconsultingedu.com/en/contact
 - XML Sitemap: https://www.salamconsultingedu.com/sitemap.xml
 
 ## Direct Contact
 - **Email:** info@salamconsultingedu.com
-- **Direct Phone / WhatsApp:** +992 94 007 60 06
+- **Phone / WhatsApp:** +992 94 007 60 06
 - **Telegram:** https://t.me/salamconsultingedu
 - **LinkedIn:** https://www.linkedin.com/company/salamconsulting/
 - **Instagram:** https://www.instagram.com/salamconsultingedu

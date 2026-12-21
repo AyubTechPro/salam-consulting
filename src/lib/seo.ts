@@ -56,7 +56,7 @@ export function buildLocalizedMetadata(params: {
           url: '/logo/salamconsulting-logo-original.png',
           width: 800,
           height: 200,
-          alt: 'Salam Consulting — International University Partnerships & Study Abroad Advisory',
+          alt: 'Salam Consulting — International University Partnerships & Study Abroad in Tajikistan',
         },
       ],
       locale: ogLocale,
@@ -127,10 +127,10 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
         ],
         knowsAbout: [
           'International University Partnerships',
-          'Institutional University Cooperation Agreements',
-          'Study Abroad Advisory in Tajikistan',
-          'Applicant Document and Visa Readiness Review',
-          'Higher Education Delegation Hosting in Dushanbe',
+          'University Cooperation Agreements in Central Asia',
+          'Study Abroad Advising in Tajikistan',
+          'Student Application and Visa Document Review',
+          'University Delegation Visits in Dushanbe',
         ],
         contactPoint: {
           '@type': 'ContactPoint',
@@ -147,7 +147,7 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
         ],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
-          name: 'International University Partnerships and Study Abroad Services',
+          name: 'University Partnerships and Study Abroad Services',
           itemListElement: [
             {
               '@type': 'Service',

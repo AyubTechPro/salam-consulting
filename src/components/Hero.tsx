@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/routing';
-import { ArrowRight, FileText, MapPin } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import {
   WinterStarMark,
   useIsWinterClient,
@@ -101,32 +101,32 @@ export default function Hero() {
               <div className="grid grid-cols-12 gap-2.5">
                 <div className="col-span-7 relative aspect-[4/5] rounded-xl overflow-hidden bg-[#0A192F]">
                   <Image
-                    src="/partners/event-12.webp"
-                    alt={t('photoAltSigning')}
+                    src="/partners/event-01.webp"
+                    alt={t('photoAltKnuSigning')}
                     fill
                     loading="eager"
                     fetchPriority="high"
                     sizes="(max-width: 1024px) 58vw, 24vw"
-                    className="object-cover object-[50%_28%]"
+                    className="object-cover object-[50%_68%]"
                   />
                 </div>
                 <div className="col-span-5 flex flex-col gap-2.5">
                   <div className="relative flex-1 min-h-[140px] rounded-xl overflow-hidden bg-[#0A192F]">
                     <Image
-                      src="/destinations/korea.webp"
-                      alt={t('photoAltKorea')}
+                      src="/partners/event-09.webp"
+                      alt={t('photoAltUzswlu')}
                       fill
                       sizes="(max-width: 1024px) 38vw, 18vw"
-                      className="object-cover"
+                      className="object-cover object-[50%_38%]"
                     />
                   </div>
                   <div className="relative flex-1 min-h-[140px] rounded-xl overflow-hidden bg-[#0A192F]">
                     <Image
-                      src="/destinations/turkiye.webp"
-                      alt={t('photoAltTurkiye')}
+                      src="/partners/event-12.webp"
+                      alt={t('photoAltBusanSigning')}
                       fill
                       sizes="(max-width: 1024px) 38vw, 18vw"
-                      className="object-cover"
+                      className="object-cover object-[50%_94%]"
                     />
                   </div>
                 </div>
@@ -135,10 +135,6 @@ export default function Hero() {
               <div className="px-3 pt-3.5 pb-1.5">
                 <p className="text-sm font-semibold text-[#111827] leading-snug">
                   {t('photoCaptionTitle')}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6B7280]">
-                  <MapPin className="w-3.5 h-3.5 text-[#0B489A] shrink-0" aria-hidden="true" />
-                  <span>{t('photoCaptionLocation')}</span>
                 </p>
               </div>
             </div>
