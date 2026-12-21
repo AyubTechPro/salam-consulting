@@ -4,6 +4,7 @@ import sitemap from '@/app/sitemap';
 import {
   DEFAULT_SITE_URL,
   SITE_URL,
+  SQUARE_LOGO_URL,
   buildBreadcrumbJsonLd,
   buildLocalizedMetadata,
   buildSiteKnowledgeGraph,
@@ -12,7 +13,7 @@ import {
   resolveSiteUrl,
 } from '@/lib/seo';
 
-describe('SEO, Knowledge Graph, and 2026 AI Visibility', () => {
+describe('SEO, Brand SERP, Knowledge Graph, and 2026 AI Visibility', () => {
   it('normalizes NEXT_PUBLIC_SITE_URL without trailing slashes and falls back cleanly', () => {
     expect(resolveSiteUrl(undefined)).toBe(DEFAULT_SITE_URL);
     expect(resolveSiteUrl('')).toBe(DEFAULT_SITE_URL);
@@ -23,22 +24,23 @@ describe('SEO, Knowledge Graph, and 2026 AI Visibility', () => {
     );
   });
 
-  it('builds verified sameAs profiles without ?igsh= and merges optional Wikidata/LinkedIn URLs', () => {
+  it('builds verified Dushanbe sameAs profiles without ?igsh= and merges optional Facebook/LinkedIn/Wikidata URLs', () => {
     const base = resolveSameAsUrls({});
     expect(base).toContain('https://www.instagram.com/salamconsultingedu');
-    expect(base).toContain('https://www.linkedin.com/company/salamconsulting/');
     expect(base).toContain('https://t.me/salamconsultingedu');
     expect(base.every((u) => !u.includes('igsh='))).toBe(true);
 
     const extended = resolveSameAsUrls({
+      NEXT_PUBLIC_FACEBOOK_URL: 'https://www.facebook.com/salamconsultingedu',
       NEXT_PUBLIC_WIKIDATA_URL: 'https://www.wikidata.org/wiki/Q123456789',
       NEXT_PUBLIC_LINKEDIN_URL: 'http://insecure.example.com',
     });
+    expect(extended).toContain('https://www.facebook.com/salamconsultingedu');
     expect(extended).toContain('https://www.wikidata.org/wiki/Q123456789');
     expect(extended).not.toContain('http://insecure.example.com');
   });
 
-  it('links the 2026 AI Discovery Trio in localized metadata alternates', () => {
+  it('links the webmanifest and 2026 AI Discovery Trio in localized metadata', () => {
     const meta = buildLocalizedMetadata({
       locale: 'en',
       routePath: '/study-abroad',
@@ -46,6 +48,7 @@ describe('SEO, Knowledge Graph, and 2026 AI Visibility', () => {
       description: 'Destinations',
     });
 
+    expect(meta.manifest).toBe('/site.webmanifest');
     expect(meta.alternates?.canonical).toBe(`${SITE_URL}/en/study-abroad`);
     expect(meta.alternates?.languages?.['x-default']).toBe(
       `${SITE_URL}/en/study-abroad`
@@ -62,7 +65,7 @@ describe('SEO, Knowledge Graph, and 2026 AI Visibility', () => {
     );
   });
 
-  it('builds connected Knowledge Graph, BreadcrumbList, and SpeakableSpecification schemas', () => {
+  it('builds connected Knowledge Graph with 512x512 square logo, SiteNavigationElement, BreadcrumbList, and SpeakableSpecification', () => {
     const graph = buildSiteKnowledgeGraph({
       locale: 'en',
       orgDescription: 'International university partnerships in Dushanbe.',
@@ -72,17 +75,39 @@ describe('SEO, Knowledge Graph, and 2026 AI Visibility', () => {
         delegations: 'Dushanbe Visits',
         scholarships: 'Scholarships',
       },
+      navigation: {
+        home: 'Home',
+        studyAbroad: 'Study Abroad',
+        partnersBrief: 'Partner Fact Sheet',
+        contact: 'Contact',
+      },
     });
-    expect(graph['@graph']).toHaveLength(3);
+    // Organization + Person + WebSite + 4 SiteNavigationElement nodes
+    expect(graph['@graph']).toHaveLength(7);
     const org = graph['@graph'][0] as {
       foundingDate: string;
+      legalName: string;
+      logo: { url: string; width: number; height: number };
       knowsAbout: string[];
       sameAs: string[];
     };
     expect(org.foundingDate).toBe('2024-02');
+    expect(org.legalName).toBe('Salam Consulting');
+    expect(org.logo.url).toBe(SQUARE_LOGO_URL);
+    expect(org.logo.width).toBe(512);
+    expect(org.logo.height).toBe(512);
     expect(org.knowsAbout).toContain('International Higher Education');
     expect(org.knowsAbout).toContain('Study Abroad South Korea');
-    expect(org.sameAs.length).toBeGreaterThanOrEqual(3);
+    expect(org.sameAs.length).toBeGreaterThanOrEqual(2);
+
+    const website = graph['@graph'][2] as { '@type': string; url: string };
+    expect(website['@type']).toBe('WebSite');
+    expect(website.url).toBe(SITE_URL);
+
+    const navNodes = graph['@graph'].filter(
+      (n) => (n as { '@type': string })['@type'] === 'SiteNavigationElement'
+    );
+    expect(navNodes).toHaveLength(4);
 
     const breadcrumb = buildBreadcrumbJsonLd('tg', [
       { name: 'Асосӣ', path: '' },

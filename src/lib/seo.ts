@@ -22,6 +22,7 @@ export const SITE_URL = resolveSiteUrl();
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const FOUNDER_ID = `${SITE_URL}/#founder`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const SQUARE_LOGO_URL = `${SITE_URL}/logo/salam-square-512.png`;
 
 const OG_LOCALE_MAP: Record<string, string> = {
   en: 'en_US',
@@ -31,7 +32,6 @@ const OG_LOCALE_MAP: Record<string, string> = {
 
 const DEFAULT_SAME_AS = [
   'https://www.instagram.com/salamconsultingedu',
-  'https://www.linkedin.com/company/salamconsulting/',
   'https://t.me/salamconsultingedu',
 ] as const;
 
@@ -40,6 +40,7 @@ export function resolveSameAsUrls(
 ): string[] {
   const urls = new Set<string>(DEFAULT_SAME_AS);
   const candidates = [
+    env.NEXT_PUBLIC_FACEBOOK_URL,
     env.NEXT_PUBLIC_LINKEDIN_URL,
     env.NEXT_PUBLIC_WIKIDATA_URL,
   ];
@@ -90,6 +91,7 @@ export function buildLocalizedMetadata(params: {
     metadataBase: new URL(SITE_URL),
     title,
     description,
+    manifest: '/site.webmanifest',
     alternates: {
       canonical: canonicalUrl,
       languages,
@@ -158,25 +160,50 @@ export interface SiteKnowledgeGraphInput {
     delegations: string;
     scholarships: string;
   };
+  navigation?: {
+    home: string;
+    studyAbroad: string;
+    partnersBrief: string;
+    contact: string;
+  };
 }
 
 export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
   const { locale, orgDescription, services } = input;
+  const nav = input.navigation ?? {
+    home: 'Home',
+    studyAbroad: 'Study Abroad',
+    partnersBrief: 'Partner Fact Sheet',
+    contact: 'Contact',
+  };
+
+  const navItems: { id: string; name: string; path: PublicRoutePath }[] = [
+    { id: 'home', name: nav.home, path: '' },
+    { id: 'study-abroad', name: nav.studyAbroad, path: '/study-abroad' },
+    { id: 'partners-brief', name: nav.partnersBrief, path: '/partners-brief' },
+    { id: 'contact', name: nav.contact, path: '/contact' },
+  ];
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': ['EducationalOrganization', 'ProfessionalService'],
+        '@type': ['Organization', 'EducationalOrganization', 'ProfessionalService'],
         '@id': ORG_ID,
         name: 'Salam Consulting',
+        legalName: 'Salam Consulting',
         url: SITE_URL,
         inLanguage: locale,
         logo: {
           '@type': 'ImageObject',
-          url: `${SITE_URL}/logo/salamconsulting-logo-original.svg`,
+          '@id': `${SITE_URL}/#logo`,
+          url: SQUARE_LOGO_URL,
+          contentUrl: SQUARE_LOGO_URL,
+          width: 512,
+          height: 512,
+          caption: 'Salam Consulting',
         },
-        image: `${SITE_URL}/logo/salamconsulting-logo-original.png`,
+        image: { '@id': `${SITE_URL}/#logo` },
         foundingDate: '2024-02',
         founder: { '@id': FOUNDER_ID },
         description: orgDescription,
@@ -266,12 +293,19 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
       {
         '@type': 'WebSite',
         '@id': WEBSITE_ID,
-        url: `${SITE_URL}/${locale}`,
+        url: SITE_URL,
         name: 'Salam Consulting',
         description: orgDescription,
         publisher: { '@id': ORG_ID },
         inLanguage: ['en', 'ru', 'tg'],
       },
+      ...navItems.map((item) => ({
+        '@type': 'SiteNavigationElement',
+        '@id': `${SITE_URL}/${locale}#nav-${item.id}`,
+        name: item.name,
+        url: `${SITE_URL}/${locale}${item.path}`,
+        isPartOf: { '@id': WEBSITE_ID },
+      })),
     ],
   };
 }

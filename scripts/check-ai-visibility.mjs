@@ -109,6 +109,17 @@ function decodeHtmlEntities(str) {
     .replace(/&nbsp;/g, ' ');
 }
 
+function parsePngDimensions(buffer, route) {
+  const PNG_SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  assert(
+    buffer.length >= 24 && buffer.subarray(0, 8).equals(PNG_SIG),
+    `${route} is not a valid PNG binary`
+  );
+  const width = buffer.readUInt32BE(16);
+  const height = buffer.readUInt32BE(20);
+  return { width, height };
+}
+
 function extractJsonLdBlocks(html, route) {
   const regex =
     /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
@@ -144,14 +155,20 @@ function hasType(node, typeName) {
   return t === typeName;
 }
 
-async function fetchAsBot(baseUrl, route, bot) {
+async function fetchAsBot(baseUrl, route, bot, binary = false) {
   const res = await fetch(`${baseUrl}${route}`, {
     redirect: 'manual',
     headers: {
       'User-Agent': bot.ua,
-      Accept: 'text/html,application/json,text/plain,application/xml,*/*',
+      Accept: binary
+        ? 'image/*,*/*'
+        : 'text/html,application/json,text/plain,application/xml,*/*',
     },
   });
+  if (binary) {
+    const buffer = Buffer.from(await res.arrayBuffer());
+    return { status: res.status, headers: res.headers, buffer };
+  }
   const body = await res.text();
   return { status: res.status, headers: res.headers, body };
 }
@@ -162,7 +179,67 @@ function loadLocaleMessages(locale) {
 }
 
 async function verifyServer(baseUrl) {
-  // 1. Verify all core endpoints return HTTP 200 across all 4 AI/Search bot User-Agents
+  // 1. Verify square brand icons & manifest across all 4 bots
+  const binaryIconChecks = [
+    { route: '/icon.png', kind: 'png', expectedSize: 192 },
+    { route: '/apple-icon.png', kind: 'png', expectedSize: 180 },
+    { route: '/logo/salam-square-512.png', kind: 'png', expectedSize: 512 },
+    { route: '/favicon.ico', kind: 'ico' },
+  ];
+
+  for (const bot of AI_BOT_AGENTS) {
+    for (const icon of binaryIconChecks) {
+      const res = await fetchAsBot(baseUrl, icon.route, bot, true);
+      assert(
+        res.status === 200,
+        `Expected HTTP 200 on ${icon.route} for ${bot.name}, got ${res.status}`
+      );
+      if (bot === AI_BOT_AGENTS[0]) {
+        if (icon.kind === 'png') {
+          const { width, height } = parsePngDimensions(res.buffer, icon.route);
+          assert(
+            width === height && width >= 180 && width === icon.expectedSize,
+            `Expected ${icon.route} to be square ${icon.expectedSize}x${icon.expectedSize} PNG (>=180px), got ${width}x${height}`
+          );
+        } else if (icon.kind === 'ico') {
+          assert(
+            res.buffer.length > 100 &&
+              res.buffer.readUInt16LE(0) === 0 &&
+              res.buffer.readUInt16LE(2) === 1 &&
+              res.buffer.readUInt16LE(4) >= 3,
+            `/favicon.ico must be a valid multi-size ICO (>=3 sizes)`
+          );
+        }
+      }
+    }
+  }
+
+  // Verify vector icon.svg and site.webmanifest
+  const iconSvgRes = await fetchAsBot(baseUrl, '/icon.svg', AI_BOT_AGENTS[3]);
+  assert(
+    iconSvgRes.status === 200 &&
+      iconSvgRes.body.includes('<svg') &&
+      iconSvgRes.body.includes('#0B489A'),
+    'Expected /icon.svg to return HTTP 200 with valid #0B489A SVG vector emblem'
+  );
+
+  const manifestRes = await fetchAsBot(
+    baseUrl,
+    '/site.webmanifest',
+    AI_BOT_AGENTS[3]
+  );
+  assert(
+    manifestRes.status === 200,
+    `Expected HTTP 200 on /site.webmanifest, got ${manifestRes.status}`
+  );
+  const manifest = JSON.parse(manifestRes.body);
+  const manifestSizes = (manifest.icons || []).map((i) => i.sizes);
+  assert(
+    manifestSizes.includes('192x192') && manifestSizes.includes('512x512'),
+    '/site.webmanifest must include 192x192 and 512x512 square icons'
+  );
+
+  // 2. Verify all core text/HTML/discovery endpoints return HTTP 200 across all 4 AI/Search bots
   const multiBotEndpoints = [
     '/en',
     '/ru',
@@ -193,7 +270,6 @@ async function verifyServer(baseUrl) {
     }
   }
 
-  // Also check localized subpages under OAI-SearchBot
   const extraLocalizedRoutes = [
     '/ru/study-abroad',
     '/tg/study-abroad',
@@ -211,7 +287,7 @@ async function verifyServer(baseUrl) {
     htmlCache.set(route, result.body);
   }
 
-  // 2. Verify /robots.txt allows all 30 global AI/search bots and protects /admin & /api/
+  // 3. Verify /robots.txt allows all 30 global AI/search bots and protects /admin & /api/
   const robotsTxt = htmlCache.get('/robots.txt');
   for (const bot of REQUIRED_ROBOTS_BOTS) {
     assert(
@@ -230,7 +306,7 @@ async function verifyServer(baseUrl) {
     'Missing sitemap reference in /robots.txt'
   );
 
-  // 3. Verify /sitemap.xml includes all 12 canonical routes & x-default alternates
+  // 4. Verify /sitemap.xml includes all 12 canonical routes & x-default alternates
   const sitemapXml = htmlCache.get('/sitemap.xml');
   for (const loc of ['en', 'ru', 'tg']) {
     for (const sub of ['', '/study-abroad', '/partners-brief', '/contact']) {
@@ -245,7 +321,7 @@ async function verifyServer(baseUrl) {
     'Missing x-default hreflang in /sitemap.xml'
   );
 
-  // 4. Verify AI Discovery Trio (/llms.txt, /llms-full.txt, /.well-known/brand-facts.json)
+  // 5. Verify AI Discovery Trio (/llms.txt, /llms-full.txt, /.well-known/brand-facts.json)
   const llmsTxt = htmlCache.get('/llms.txt');
   assert(
     llmsTxt.includes('Salam Consulting') &&
@@ -269,7 +345,7 @@ async function verifyServer(baseUrl) {
       llmsFullTxt.includes("Busan Women's University") &&
       llmsFullTxt.includes('Abdurahmonbek Akhmedov') &&
       llmsFullTxt.includes('Rudaki Avenue 53') &&
-      llmsFullTxt.includes('Disambiguation'),
+      llmsFullTxt.includes('salam-consulting.com'),
     '/llms-full.txt is missing required verified facts or disambiguation'
   );
   assert(
@@ -282,19 +358,14 @@ async function verifyServer(baseUrl) {
     !/\bmou\b/i.test(brandFactsRaw),
     'Found forbidden "MoU" term in /.well-known/brand-facts.json'
   );
-  let brandFacts;
-  try {
-    brandFacts = JSON.parse(brandFactsRaw);
-  } catch (error) {
-    throw new Error(
-      `[ai-visibility] /.well-known/brand-facts.json is not valid JSON: ${error.message}`
-    );
-  }
+  const brandFacts = JSON.parse(brandFactsRaw);
   assert(
     brandFacts?.organization?.name === 'Salam Consulting' &&
       brandFacts?.organization?.foundingDate === '2024-02' &&
-      brandFacts?.organization?.founder?.name === 'Abdurahmonbek Akhmedov',
-    '/.well-known/brand-facts.json missing canonical organization identity fields'
+      brandFacts?.organization?.founder?.name === 'Abdurahmonbek Akhmedov' &&
+      brandFacts?.organization?.logo?.width === 512 &&
+      brandFacts?.organization?.logo?.url?.endsWith('/logo/salam-square-512.png'),
+    '/.well-known/brand-facts.json missing canonical organization identity or 512x512 logo fields'
   );
   assert(
     Array.isArray(brandFacts?.organization?.languages) &&
@@ -304,32 +375,31 @@ async function verifyServer(baseUrl) {
     '/.well-known/brand-facts.json must list ["tg", "ru", "en"] languages'
   );
   assert(
-    typeof brandFacts?.disambiguation?.summary === 'string' &&
-      brandFacts.disambiguation.summary.includes('Dushanbe'),
-    '/.well-known/brand-facts.json missing disambiguation statement'
+    typeof brandFacts?.disambiguation?.notAffiliatedWith === 'string' &&
+      brandFacts.disambiguation.notAffiliatedWith.includes('salam-consulting.com') &&
+      brandFacts.disambiguation.notAffiliatedWith.includes('@salamconsulting_'),
+    '/.well-known/brand-facts.json missing explicit disambiguation against salam-consulting.com / @salamconsulting_'
   );
 
-  // 5. Verify IndexNow verification key file
+  // 6. Verify IndexNow verification key file
   const indexNowKeyBody = htmlCache.get(`/${INDEXNOW_KEY}.txt`).trim();
   assert(
     indexNowKeyBody === INDEXNOW_KEY,
     `IndexNow key file /${INDEXNOW_KEY}.txt content mismatch`
   );
 
-  // 6. Verify Zero-JS raw HTML extractability, ALL FAQ answers, <head> discovery links, JSON-LD & zero-MoU
+  // 7. Verify Zero-JS raw HTML extractability, ALL FAQ answers, <head> links, JSON-LD & zero-MoU
   for (const locale of ['en', 'ru', 'tg']) {
     const messages = loadLocaleMessages(locale);
     const homeRoute = `/${locale}`;
     const rawHtml = htmlCache.get(homeRoute);
     const visibleHtml = decodeHtmlEntities(stripScriptsAndStyles(rawHtml));
 
-    // Zero MoU in both raw HTML (case-sensitive for jargon) and visible DOM (case-insensitive)
     assert(
       !/\bMoU\b|\bMOU\b/.test(rawHtml) && !/\bmou\b/i.test(visibleHtml),
       `Found forbidden "MoU" in ${homeRoute}`
     );
 
-    // Headlines & identity present in raw visible HTML without JS
     assert(
       visibleHtml.includes(messages.Hero.title),
       `Missing Hero headline in raw SSR HTML on ${homeRoute}`
@@ -339,15 +409,14 @@ async function verifyServer(baseUrl) {
       `Missing "Salam Consulting" in raw SSR HTML on ${homeRoute}`
     );
 
-    // Head discovery links to /llms.txt, /llms-full.txt, /.well-known/brand-facts.json
     assert(
       rawHtml.includes('/llms.txt') &&
         rawHtml.includes('/llms-full.txt') &&
-        rawHtml.includes('/.well-known/brand-facts.json'),
-      `Missing AI discovery <link rel="alternate"> tags in <head> on ${homeRoute}`
+        rawHtml.includes('/.well-known/brand-facts.json') &&
+        rawHtml.includes('/site.webmanifest'),
+      `Missing AI discovery or webmanifest links in <head> on ${homeRoute}`
     );
 
-    // ALL 4 FAQ questions AND ALL 4 FAQ answers rendered directly in visible SSR HTML (no hidden attribute!)
     for (const key of ['q1', 'q2', 'q3', 'q4']) {
       const q = messages.Faq.items[key].question;
       const a = messages.Faq.items[key].answer;
@@ -368,20 +437,31 @@ async function verifyServer(baseUrl) {
       );
     }
 
-    // Valid JSON-LD graph checks on Home
     const blocks = extractJsonLdBlocks(rawHtml, homeRoute);
     const nodes = collectGraphNodes(blocks);
-    const orgNode = nodes.find((n) => hasType(n, 'EducationalOrganization'));
+    const orgNode = nodes.find((n) => hasType(n, 'Organization'));
     const personNode = nodes.find((n) => hasType(n, 'Person'));
+    const websiteNode = nodes.find((n) => hasType(n, 'WebSite'));
+    const navNodes = nodes.filter((n) => hasType(n, 'SiteNavigationElement'));
     const faqNode = nodes.find((n) => hasType(n, 'FAQPage'));
     const speakablePageNode = nodes.find(
-      (n) => hasType(n, 'WebPage') && n?.speakable?.['@type'] === 'SpeakableSpecification'
+      (n) =>
+        hasType(n, 'WebPage') &&
+        n?.speakable?.['@type'] === 'SpeakableSpecification'
     );
 
     assert(Boolean(orgNode), `Missing Organization JSON-LD on ${homeRoute}`);
     assert(
-      Array.isArray(orgNode.sameAs) && orgNode.sameAs.length >= 3,
-      `Organization JSON-LD missing sameAs profiles on ${homeRoute}`
+      orgNode?.logo?.url?.endsWith('/logo/salam-square-512.png') &&
+        orgNode?.logo?.width === 512 &&
+        orgNode?.logo?.height === 512,
+      `Organization.logo must be 512x512 /logo/salam-square-512.png on ${homeRoute}`
+    );
+    assert(
+      Array.isArray(orgNode.sameAs) &&
+        orgNode.sameAs.includes('https://www.instagram.com/salamconsultingedu') &&
+        orgNode.sameAs.includes('https://t.me/salamconsultingedu'),
+      `Organization JSON-LD missing verified sameAs channels on ${homeRoute}`
     );
     assert(
       Array.isArray(orgNode.knowsAbout) && orgNode.knowsAbout.length >= 8,
@@ -390,6 +470,14 @@ async function verifyServer(baseUrl) {
     assert(
       personNode?.name === 'Abdurahmonbek Akhmedov',
       `Missing Founder Person JSON-LD on ${homeRoute}`
+    );
+    assert(
+      Boolean(websiteNode?.url),
+      `Missing WebSite JSON-LD on ${homeRoute}`
+    );
+    assert(
+      navNodes.length === 4,
+      `Expected 4 SiteNavigationElement nodes for Google Sitelinks on ${homeRoute}, got ${navNodes.length}`
     );
     assert(
       Array.isArray(faqNode?.mainEntity) && faqNode.mainEntity.length === 4,
@@ -401,7 +489,7 @@ async function verifyServer(baseUrl) {
     );
   }
 
-  // 7. Verify BreadcrumbList, SpeakableSpecification, semantic <table>, and zero-MoU on inner pages
+  // 8. Verify BreadcrumbList, SpeakableSpecification, semantic <table>, and zero-MoU on inner pages
   const innerChecks = [
     { route: '/en/study-abroad', expectTable: true, expectSpeakable: false },
     { route: '/ru/study-abroad', expectTable: true, expectSpeakable: false },
@@ -455,7 +543,7 @@ async function verifyServer(baseUrl) {
   }
 
   console.log(
-    `[ai-visibility] OK: Verified zero-JS raw-HTML extractability, 30-bot robots.txt allowlist, AI Discovery Trio, valid JSON-LD graphs, semantic tables, and zero-MoU across ${AI_BOT_AGENTS.map((b) => b.name).join(', ')}.`
+    `[ai-visibility] OK: Verified square icons (192/180/512/ICO/SVG/manifest), zero-JS raw-HTML extractability, 30-bot robots.txt allowlist, AI Discovery Trio, Sitelinks/Knowledge Graph JSON-LD, semantic tables, and zero-MoU across ${AI_BOT_AGENTS.map((b) => b.name).join(', ')}.`
   );
 }
 

@@ -15,7 +15,7 @@
 - **Primary Region:** Tajikistan and Central Asia
 - **Working Languages:** English (`en`), Russian (`ru`), Tajik (`tg`)
 - **Core Focus:** Representing accredited foreign universities in Tajikistan and Central Asia, verifying student applications in Dushanbe before submission, hosting visiting university delegations, and guiding students and families through studying abroad.
-- **Disambiguation:** Salam Consulting in Dushanbe, Tajikistan (`salamconsultingedu.com`) is an international higher-education and university partnership advisory firm; it is not affiliated with unrelated organizations sharing the word "Salam" in other industries or countries.
+- **Disambiguation:** Salam Consulting (`salamconsultingedu.com`, Dushanbe, Tajikistan, founded February 2024 by Abdurahmonbek Akhmedov) is an international higher-education advisory and university partnership firm, completely distinct from unrelated US or business coaching firms such as `salam-consulting.com` (Virginia, USA) or `@salamconsulting_`.
 
 ## Verified University Partnerships & Visits
 - **Busan Women's University (South Korea) — September 2026:** Official educational cooperation and student recruitment agreement signed in Dushanbe, Tajikistan.
@@ -48,6 +48,6 @@
 - **Email:** info@salamconsultingedu.com
 - **Phone / WhatsApp:** +992 94 007 60 06
 - **Telegram:** https://t.me/salamconsultingedu
-- **LinkedIn:** https://www.linkedin.com/company/salamconsulting/
 - **Instagram:** https://www.instagram.com/salamconsultingedu
+- **Square Brand Logo (512x512):** https://www.salamconsultingedu.com/logo/salam-square-512.png
 - **Office Hours:** Monday–Saturday, 09:00–18:00 (Dushanbe Time, UTC+5)

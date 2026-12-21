@@ -5,6 +5,12 @@
   "canonicalUrl": "https://www.salamconsultingedu.com",
   "organization": {
     "name": "Salam Consulting",
+    "legalName": "Salam Consulting",
+    "logo": {
+      "url": "https://www.salamconsultingedu.com/logo/salam-square-512.png",
+      "width": 512,
+      "height": 512
+    },
     "category": [
       "International Higher Education Advisory",
       "B2B University Partnerships",
@@ -27,8 +33,8 @@
     "officeHours": "Mon-Sat 09:00-18:00 UTC+5 (Dushanbe Time)"
   },
   "disambiguation": {
-    "summary": "Salam Consulting (salamconsultingedu.com) is an international university partnership and study abroad advisory firm based in Dushanbe, Tajikistan, founded in February 2024 by Abdurahmonbek Akhmedov.",
-    "notAffiliatedWith": "Unrelated financial services firms, Islamic finance consultancies, medical clinics, or organizations in other countries sharing the word 'Salam'."
+    "summary": "Salam Consulting (salamconsultingedu.com, Dushanbe, Tajikistan, founded February 2024 by Abdurahmonbek Akhmedov) is an international higher education advisory and university partnership firm.",
+    "notAffiliatedWith": "Unrelated US or business coaching firms such as salam-consulting.com (Virginia, USA), @salamconsulting_, financial services firms, or organizations in other countries sharing the word 'Salam'."
   },
   "services": {
     "universityPartnerships": [
@@ -150,7 +156,6 @@
   },
   "officialProfiles": {
     "instagram": "https://www.instagram.com/salamconsultingedu",
-    "linkedin": "https://www.linkedin.com/company/salamconsulting/",
     "telegram": "https://t.me/salamconsultingedu"
   },
   "contact": {

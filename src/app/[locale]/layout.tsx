@@ -87,10 +87,12 @@ export default async function RootLayout(props: {
     notFound();
   }
 
-  const [messages, tMeta, tCommon] = await Promise.all([
+  const [messages, tMeta, tCommon, tNav, tBrief] = await Promise.all([
     getMessages(),
     getTranslations({ locale, namespace: 'Metadata' }),
     getTranslations({ locale, namespace: 'Common' }),
+    getTranslations({ locale, namespace: 'Navbar' }),
+    getTranslations({ locale, namespace: 'PartnersBrief' }),
   ]);
 
   const schema = buildSiteKnowledgeGraph({
@@ -101,6 +103,12 @@ export default async function RootLayout(props: {
       screening: tMeta('serviceScreening'),
       delegations: tMeta('serviceDelegations'),
       scholarships: tMeta('serviceScholarships'),
+    },
+    navigation: {
+      home: tNav('home'),
+      studyAbroad: tNav('destinations'),
+      partnersBrief: tBrief('documentType'),
+      contact: tNav('contact'),
     },
   });
 
