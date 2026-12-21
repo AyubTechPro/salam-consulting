@@ -3,11 +3,8 @@ import { Resend } from 'resend';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import {
-  escapeHtml,
-  escapeTelegramHtml,
-  isVipEmail,
-} from '@/lib/sanitize';
+import { escapeHtml, escapeTelegramHtml } from '@/lib/sanitize';
+import { isB2BOrVipLead } from '@/lib/crm';
 
 const CONTACT_RATE_LIMIT = {
   limit: 5,
@@ -44,7 +41,7 @@ interface EmailTranslation {
   hello: (firstNameEscaped: string) => string;
   received: string;
   reviewing: string;
-  quote: string;
+  directDeskNote: string;
   ctaLabel: string;
   footerLocation: string;
 }
@@ -54,37 +51,40 @@ const EMAIL_TRANSLATIONS: Record<'en' | 'tg' | 'ru', EmailTranslation> = {
     subject: 'Inquiry Received - Salam Consulting',
     hello: (firstName) => `Hello ${firstName},`,
     received:
-      'Thank you for reaching out to <strong>Salam Consulting</strong>. We have successfully received your inquiry.',
+      'Thank you for reaching out to <strong>Salam Consulting</strong>. We have received your inquiry at our Dushanbe office.',
     reviewing:
-      'Our team is currently reviewing your message and will get back to you shortly to discuss how we can assist you.',
-    quote:
-      '"Empowering global leaders through world-class educational consulting."',
+      'Our team is reviewing your message and will follow up with you shortly.',
+    directDeskNote:
+      'Direct Dushanbe office channels: WhatsApp +992 94 007 60 06 &bull; Telegram @salamconsultingedu',
     ctaLabel: 'Visit Our Website',
-    footerLocation: 'Salam Consulting &bull; Headquartered in Dushanbe, Tajikistan',
+    footerLocation:
+      'Salam Consulting &bull; Rudaki Avenue 53, Dushanbe 734001, Tajikistan',
   },
   tg: {
     subject: 'Дархост қабул шуд - Salam Consulting',
     hello: (firstName) => `Салом ${firstName},`,
     received:
-      'Ташаккур барои тамос бо <strong>Salam Consulting</strong>. Мо дархости шуморо бо муваффақият қабул кардем.',
+      'Ташаккур барои тамос бо <strong>Salam Consulting</strong>. Дархости шумо дар дафтари мо дар Душанбе қабул гардид.',
     reviewing:
-      'Гурӯҳи мо айни ҳол паёми шуморо баррасӣ дорад ва ба зудӣ бо шумо тамос хоҳад гирифт.',
-    quote:
-      '"Омодасозии пешвоёни ҷаҳонӣ тавассути машваратҳои таълимии сатҳи олӣ."',
+      'Дастаи мо паёми шуморо баррасӣ карда, ба зудӣ бо шумо тамос мегирад.',
+    directDeskNote:
+      'Каналҳои мустақими дафтари Душанбе: WhatsApp +992 94 007 60 06 &bull; Telegram @salamconsultingedu',
     ctaLabel: 'Ба сомонаи мо гузаред',
-    footerLocation: 'Salam Consulting &bull; Душанбе, Тоҷикистон',
+    footerLocation:
+      'Salam Consulting &bull; Хиёбони Рӯдакӣ 53, Душанбе 734001, Тоҷикистон',
   },
   ru: {
     subject: 'Запрос получен - Salam Consulting',
     hello: (firstName) => `Здравствуйте, ${firstName},`,
     received:
-      'Спасибо за обращение в <strong>Salam Consulting</strong>. Мы успешно получили ваш запрос.',
+      'Спасибо за обращение в <strong>Salam Consulting</strong>. Ваш запрос получен в нашем офисе в Душанбе.',
     reviewing:
-      'Наша команда в настоящее время рассматривает ваше сообщение и свяжется с вами в ближайшее время.',
-    quote:
-      '"Подготовка мировых лидеров через образовательный консалтинг мирового класса."',
+      'Наша команда рассматривает ваше сообщение и скоро свяжется с вами.',
+    directDeskNote:
+      'Прямые каналы офиса в Душанбе: WhatsApp +992 94 007 60 06 &bull; Telegram @salamconsultingedu',
     ctaLabel: 'Перейти на наш сайт',
-    footerLocation: 'Salam Consulting &bull; Душанбе, Таджикистан',
+    footerLocation:
+      'Salam Consulting &bull; Проспект Рудаки 53, Душанбе 734001, Таджикистан',
   },
 };
 
@@ -152,13 +152,13 @@ export function buildUserConfirmationEmail(params: {
           ${t.received}
         </p>
 
-        <p style="color: #4B5563; font-size: 16px; line-height: 1.6; margin-bottom: 32px;">
+        <p style="color: #4B5563; font-size: 16px; line-height: 1.6; margin-bottom: 28px;">
           ${t.reviewing}
         </p>
 
-        <div style="background-color: #EEF4FC; border: 1px solid #C7DDF8; padding: 20px; margin-bottom: 32px; border-radius: 8px;">
-          <p style="margin: 0; color: #0A192F; font-size: 15px; font-style: italic;">
-            ${t.quote}
+        <div style="background-color: #FBFBF9; border: 1px solid #E5E5E0; padding: 16px 20px; margin-bottom: 32px; border-radius: 8px;">
+          <p style="margin: 0; color: #111827; font-size: 14px; line-height: 1.5;">
+            ${t.directDeskNote}
           </p>
         </div>
 
@@ -179,10 +179,10 @@ export function buildUserConfirmationEmail(params: {
   };
 }
 
-async function sendTelegramAlert(htmlMessage: string): Promise<void> {
+async function sendTelegramAlert(htmlMessage: string): Promise<boolean> {
   const telegramToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const telegramChatId = process.env.TELEGRAM_CHAT_ID?.trim();
-  if (!telegramToken || !telegramChatId) return;
+  if (!telegramToken || !telegramChatId) return false;
 
   try {
     const response = await fetch(
@@ -199,9 +199,12 @@ async function sendTelegramAlert(htmlMessage: string): Promise<void> {
     );
     if (!response.ok) {
       console.error('Telegram API returned non-OK status:', response.status);
+      return false;
     }
+    return true;
   } catch (error) {
     console.error('Failed to send Telegram alert:', error);
+    return false;
   }
 }
 
@@ -266,6 +269,8 @@ export async function POST(req: Request) {
     const finalCity = vercelCity || telemetry.city || 'Unknown';
     const finalReferrer = telemetry.referrer || backendReferrer;
 
+    let supabaseSaved = false;
+    let adminEmailSent = false;
     const notifications: Promise<unknown>[] = [];
 
     // 1. Persist lead in Supabase CRM (server-only service role)
@@ -299,20 +304,25 @@ export async function POST(req: Request) {
             `<b>CRITICAL DATABASE ERROR</b>\n\nA lead failed to save to Supabase.\n\n<b>Name:</b> ${escapeTelegramHtml(name)}\n<b>Email:</b> ${escapeTelegramHtml(email)}`
           )
         );
+      } else {
+        supabaseSaved = true;
       }
     }
 
-    // 2. VIP B2B Telegram alert (awaited alongside emails so serverless never drops it)
-    if (isVipEmail(email)) {
-      const tgMessage =
-        `<b>VIP B2B LEAD ALERT</b>\n\n` +
-        `<b>Name:</b> ${escapeTelegramHtml(name)}\n` +
-        `<b>Email:</b> ${escapeTelegramHtml(email)}\n` +
-        `<b>Subject:</b> ${escapeTelegramHtml(subject || 'N/A')}\n` +
-        `<b>Location:</b> ${escapeTelegramHtml(finalCity)}, ${escapeTelegramHtml(finalCountry)}\n\n` +
-        `<i>Flagged as a VIP institutional/university inquiry.</i>`;
-      notifications.push(sendTelegramAlert(tgMessage));
-    }
+    // 2. Telegram alert for ALL submitted leads (tagged [VIP / B2B] or [New Inquiry])
+    const isVip = isB2BOrVipLead({ email, subject });
+    const leadTag = isVip ? '[VIP / B2B]' : '[New Inquiry]';
+    const messagePreview =
+      message.length > 400 ? `${message.slice(0, 400)}...` : message;
+
+    const tgMessage =
+      `<b>${leadTag} Salam Consulting</b>\n\n` +
+      `<b>Name:</b> ${escapeTelegramHtml(name)}\n` +
+      `<b>Email:</b> ${escapeTelegramHtml(email)}\n` +
+      `<b>Subject:</b> ${escapeTelegramHtml(subject || 'General Inquiry')}\n` +
+      `<b>Location:</b> ${escapeTelegramHtml(finalCity)}, ${escapeTelegramHtml(finalCountry)}\n\n` +
+      `<b>Message:</b>\n${escapeTelegramHtml(messagePreview)}`;
+    notifications.push(sendTelegramAlert(tgMessage));
 
     // 3. Send transactional emails via Resend if configured
     const resendApiKey = process.env.RESEND_API_KEY?.trim();
@@ -350,7 +360,14 @@ export async function POST(req: Request) {
             html: adminHtml,
           })
           .then((res) => {
-            if (res.error) console.error('Resend Admin Email error:', res.error);
+            if (res.error) {
+              console.error('Resend Admin Email error:', res.error);
+            } else {
+              adminEmailSent = true;
+            }
+          })
+          .catch((err) => {
+            console.error('Resend Admin Email exception:', err);
           }),
         resend.emails
           .send({
@@ -362,11 +379,25 @@ export async function POST(req: Request) {
           .then((res) => {
             if (res.error) console.error('Resend User Email error:', res.error);
           })
+          .catch((err) => {
+            console.error('Resend User Email exception:', err);
+          })
       );
     }
 
     if (notifications.length > 0) {
       await Promise.allSettled(notifications);
+    }
+
+    // Fail closed: never return 200 if neither Supabase persistence nor Resend admin email succeeded
+    if (!supabaseSaved && !adminEmailSent) {
+      return NextResponse.json(
+        {
+          error:
+            'Inquiry delivery is temporarily unavailable. Please email info@salamconsultingedu.com or message WhatsApp +992 94 007 60 06.',
+        },
+        { status: 503 }
+      );
     }
 
     return NextResponse.json({ success: true });

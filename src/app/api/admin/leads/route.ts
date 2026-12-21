@@ -23,6 +23,8 @@ const patchLeadSchema = z
     message: 'At least one field (status or name) must be provided',
   });
 
+const deleteLeadIdSchema = z.string().uuid('Invalid lead ID');
+
 export async function GET(req: Request) {
   const isAdmin = await verifyAdminRequest(req);
   if (!isAdmin) {
@@ -108,6 +110,68 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ success: true, lead: data });
   } catch (error) {
     console.error('Lead update error:', error);
+    return NextResponse.json(
+      { error: 'Internal Server Error' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const isAdmin = await verifyAdminRequest(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    let candidateId: unknown = null;
+    try {
+      candidateId = new URL(req.url).searchParams.get('id');
+    } catch {
+      candidateId = null;
+    }
+
+    if (!candidateId) {
+      try {
+        const body = (await req.json()) as { id?: unknown };
+        candidateId = body?.id ?? null;
+      } catch {
+        candidateId = null;
+      }
+    }
+
+    const parsedId = deleteLeadIdSchema.safeParse(candidateId);
+    if (!parsedId.success) {
+      return NextResponse.json(
+        { error: 'Valid lead ID is required.' },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      return NextResponse.json(
+        { error: 'Database is not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const { error } = await supabase
+      .from('leads')
+      .delete()
+      .eq('id', parsedId.data);
+
+    if (error) {
+      console.error('Supabase lead delete error:', error);
+      return NextResponse.json(
+        { error: 'Failed to delete lead.' },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Lead delete error:', error);
     return NextResponse.json(
       { error: 'Internal Server Error' },
       { status: 500 }

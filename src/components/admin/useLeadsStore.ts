@@ -14,6 +14,7 @@ export function useLeadsStore(initialLeads: Lead[]) {
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const [isUpdatingName, setIsUpdatingName] = useState(false);
   const [isSubmittingNote, setIsSubmittingNote] = useState(false);
+  const [isDeletingLead, setIsDeletingLead] = useState(false);
   const [feedback, setFeedback] = useState<CrmFeedback | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -196,6 +197,41 @@ export function useLeadsStore(initialLeads: Lead[]) {
     [pushFeedback]
   );
 
+  const deleteLead = useCallback(
+    async (
+      id: string,
+      messages: { success: string; errorPrefix: string }
+    ): Promise<boolean> => {
+      setIsDeletingLead(true);
+      try {
+        const res = await fetch(
+          `/api/admin/leads?id=${encodeURIComponent(id)}`,
+          { method: 'DELETE' }
+        );
+
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => null);
+          throw new Error(errorData?.error || messages.errorPrefix);
+        }
+
+        setLeads((prev) => prev.filter((l) => l.id !== id));
+        setSelectedLeadId((prev) => (prev === id ? null : prev));
+        pushFeedback({ type: 'success', message: messages.success });
+        return true;
+      } catch (err: unknown) {
+        const detail =
+          err instanceof Error && err.message
+            ? err.message
+            : messages.errorPrefix;
+        pushFeedback({ type: 'error', message: detail });
+        return false;
+      } finally {
+        setIsDeletingLead(false);
+      }
+    },
+    [pushFeedback]
+  );
+
   return {
     leads,
     selectedLead,
@@ -204,10 +240,12 @@ export function useLeadsStore(initialLeads: Lead[]) {
     updatingStatusId,
     isUpdatingName,
     isSubmittingNote,
+    isDeletingLead,
     feedback,
     clearFeedback: () => pushFeedback(null),
     updateLeadStatus,
     updateLeadName,
     addLeadNote,
+    deleteLead,
   };
 }

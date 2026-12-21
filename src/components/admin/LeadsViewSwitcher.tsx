@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { List, Kanban, Search, X, CheckCircle2, AlertCircle } from 'lucide-react';
+import { List, Kanban, Search, X, CheckCircle2, AlertCircle, Download } from 'lucide-react';
 import CrmPipeline from '@/components/admin/CrmPipeline';
 import KanbanBoard from '@/components/admin/KanbanBoard';
 import LeadDetailDrawer from '@/components/admin/LeadDetailDrawer';
 import { useLeadsStore } from '@/components/admin/useLeadsStore';
-import { PIPELINE_STAGES, isB2BOrVipLead, type Lead } from '@/lib/crm';
+import { PIPELINE_STAGES, buildLeadsCsv, isB2BOrVipLead, type Lead } from '@/lib/crm';
 
 interface LeadsViewSwitcherProps {
   initialLeads: Lead[];
@@ -79,11 +79,13 @@ export default function LeadsViewSwitcher({
     updatingStatusId,
     isUpdatingName,
     isSubmittingNote,
+    isDeletingLead,
     feedback,
     clearFeedback,
     updateLeadStatus,
     updateLeadName,
     addLeadNote,
+    deleteLead,
   } = useLeadsStore(initialLeads);
 
   // Sync URL params (?lead=<id> or ?view=kanban|table) & Command Palette custom events
@@ -159,6 +161,26 @@ export default function LeadsViewSwitcher({
       errorPrefix: tLeads('updateError'),
     });
 
+  const handleDeleteLead = (id: string) =>
+    deleteLead(id, {
+      success: tLeads('leadDeleted'),
+      errorPrefix: tLeads('updateError'),
+    });
+
+  const handleExportCsv = () => {
+    const csv = buildLeadsCsv(filteredLeads);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `salam-leads-${dateStamp}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4">
       {/* Header Row */}
@@ -170,39 +192,51 @@ export default function LeadsViewSwitcher({
           <p className="text-sm text-[#4B5563] mt-1">{subtitle}</p>
         </div>
 
-        {/* Table <-> Kanban Segmented Control */}
-        <div
-          role="group"
-          aria-label={tLeads('viewSwitcherLabel')}
-          className="inline-flex items-center self-start sm:self-auto p-0.5 bg-[#F4F4F1] rounded-[6px] border border-[#E5E5E0]"
-        >
+        {/* Export CSV + Table <-> Kanban Segmented Control */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <button
             type="button"
-            aria-pressed={view === 'pipeline'}
-            onClick={() => persistView('pipeline')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
-              view === 'pipeline'
-                ? 'bg-white text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.06)]'
-                : 'text-[#6B7280] hover:text-[#111827]'
-            }`}
+            disabled={filteredLeads.length === 0}
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#E5E5E0] bg-white text-xs font-semibold text-[#111827] hover:bg-[#F4F4F1] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
           >
-            <List className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tLeads('tableView')}</span>
+            <Download className="w-3.5 h-3.5 text-[#0B489A]" aria-hidden="true" />
+            <span>{tLeads('exportCsv')}</span>
           </button>
 
-          <button
-            type="button"
-            aria-pressed={view === 'kanban'}
-            onClick={() => persistView('kanban')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
-              view === 'kanban'
-                ? 'bg-white text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.06)]'
-                : 'text-[#6B7280] hover:text-[#111827]'
-            }`}
+          <div
+            role="group"
+            aria-label={tLeads('viewSwitcherLabel')}
+            className="inline-flex items-center p-0.5 bg-[#F4F4F1] rounded-[6px] border border-[#E5E5E0]"
           >
-            <Kanban className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tLeads('kanbanView')}</span>
-          </button>
+            <button
+              type="button"
+              aria-pressed={view === 'pipeline'}
+              onClick={() => persistView('pipeline')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
+                view === 'pipeline'
+                  ? 'bg-white text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.06)]'
+                  : 'text-[#6B7280] hover:text-[#111827]'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{tLeads('tableView')}</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={view === 'kanban'}
+              onClick={() => persistView('kanban')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] ${
+                view === 'kanban'
+                  ? 'bg-white text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.06)]'
+                  : 'text-[#6B7280] hover:text-[#111827]'
+              }`}
+            >
+              <Kanban className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{tLeads('kanbanView')}</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -330,9 +364,11 @@ export default function LeadsViewSwitcher({
         updatingStatusId={updatingStatusId}
         isUpdatingName={isUpdatingName}
         isSubmittingNote={isSubmittingNote}
+        isDeletingLead={isDeletingLead}
         onUpdateStatus={handleUpdateStatus}
         onUpdateName={handleUpdateName}
         onAddNote={handleAddNote}
+        onDeleteLead={handleDeleteLead}
       />
     </div>
   );

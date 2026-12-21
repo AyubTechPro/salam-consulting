@@ -6,12 +6,12 @@ import Image from 'next/image';
 import { X, ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 
 type CuratedPhotoKey =
-  | 'knuMou'
-  | 'busanMou'
+  | 'knuCooperation'
+  | 'knuSigning'
+  | 'busanSigning'
+  | 'tashkentTextile'
   | 'uzswluMeeting'
-  | 'tashkentDelegation'
-  | 'leadershipAward'
-  | 'youthWorkshop';
+  | 'koreaProViza';
 
 const CURATED_PHOTOS: readonly {
   id: string;
@@ -20,40 +20,40 @@ const CURATED_PHOTOS: readonly {
   objectPosition: string;
 }[] = [
   {
+    id: '03',
+    key: 'knuCooperation',
+    src: '/partners/event-03.webp',
+    objectPosition: 'object-top',
+  },
+  {
     id: '01',
-    key: 'knuMou',
+    key: 'knuSigning',
     src: '/partners/event-01.webp',
-    objectPosition: 'object-[50%_22%]',
+    objectPosition: 'object-top',
   },
   {
     id: '12',
-    key: 'busanMou',
+    key: 'busanSigning',
     src: '/partners/event-12.webp',
-    objectPosition: 'object-[50%_38%]',
+    objectPosition: 'object-top',
+  },
+  {
+    id: '08',
+    key: 'tashkentTextile',
+    src: '/partners/event-08.webp',
+    objectPosition: 'object-top',
   },
   {
     id: '09',
     key: 'uzswluMeeting',
     src: '/partners/event-09.webp',
-    objectPosition: 'object-[50%_22%]',
+    objectPosition: 'object-top',
   },
   {
-    id: '08',
-    key: 'tashkentDelegation',
-    src: '/partners/event-08.webp',
-    objectPosition: 'object-[50%_26%]',
-  },
-  {
-    id: '05',
-    key: 'leadershipAward',
-    src: '/partners/event-05.webp',
-    objectPosition: 'object-[50%_18%]',
-  },
-  {
-    id: '04',
-    key: 'youthWorkshop',
-    src: '/partners/event-04.webp',
-    objectPosition: 'object-center',
+    id: '06',
+    key: 'koreaProViza',
+    src: '/partners/event-06.webp',
+    objectPosition: 'object-top',
   },
 ] as const;
 
@@ -93,7 +93,7 @@ export default function Gallery() {
   return (
     <section
       id="gallery"
-      className="py-16 md:py-28 bg-white border-b border-[#E5E5E0]"
+      className="py-16 md:py-24 bg-[#FBFBF9] border-b border-[#E5E5E0]"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-10 md:mb-12">
@@ -105,7 +105,7 @@ export default function Gallery() {
           </p>
         </div>
 
-        {/* Curated 3x2 Editorial Grid with Face-Safe Framing & Trilingual Captions */}
+        {/* Curated 3x2 Editorial Grid with Face-Safe Framing & Accurate Trilingual Captions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {CURATED_PHOTOS.map((photo, index) => {
             const title = t(`items.${photo.key}.title`);
@@ -114,7 +114,7 @@ export default function Gallery() {
             return (
               <figure
                 key={photo.id}
-                className="group flex flex-col rounded-2xl overflow-hidden bg-[#FBFBF9] border border-[#E5E5E0] hover:border-[#CFCFC7] transition-colors shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
+                className="group flex flex-col rounded-2xl overflow-hidden bg-white border border-[#E5E5E0] hover:border-[#CFCFC7] transition-colors shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
               >
                 <button
                   type="button"

@@ -13,88 +13,42 @@
     "errorDescription": "An unexpected error occurred while loading this page. Please try again.",
     "tryAgain": "Try Again"
   },
-  "Winter": {
-    "bannerGreeting": "New Year 2027",
-    "bannerMessage": "Scheduling Spring and Fall 2027 university MoU agreements and Dushanbe delegations.",
-    "bannerCta": "Partner Fact Sheet",
-    "dismissBanner": "Dismiss seasonal notice",
-    "snowPause": "Pause winter snowfall",
-    "snowResume": "Enable winter snowfall",
-    "heroSeasonNote": "Season's Greetings · New Year 2027",
-    "ctaSeasonNote": "Warm wishes for a successful 2027 academic year",
-    "snowToggleLabel": "2027"
-  },
   "Navbar": {
-    "home": "Overview",
-    "about": "Leadership",
-    "services": "Compliance",
-    "destinations": "Partnerships",
-    "partners": "Partners",
+    "home": "Home",
+    "destinations": "Study Abroad",
     "contact": "Contact",
-    "pathfinder": "Partnership Brief",
-    "bookConsultation": "Partner With Us",
+    "bookConsultation": "Contact Us",
     "menuLabel": "Menu",
     "languageLabel": "Language"
   },
   "Hero": {
-    "badge": "Dushanbe International University Partnerships",
-    "title": "International University Partnerships in Tajikistan and Central Asia",
-    "description": "Salam Consulting represents accredited foreign universities in Tajikistan. From our headquarters in Dushanbe, we execute official MoUs, pre-screen degree applicants, and host institutional delegations across Central Asia.",
+    "title": "International University Partnerships & Study Abroad Advisory in Tajikistan",
+    "description": "Based at Rudaki Avenue 53 in Dushanbe, Salam Consulting represents accredited foreign universities in Tajikistan and Central Asia, supports institutional cooperation agreements, and advises students preparing for international degrees.",
     "primaryBtn": "Partner With Us",
     "secondaryBtn": "Institutional Fact Sheet",
-    "pathfinderBtn": "Initiate Partnership Brief",
-    "factSheetBtn": "Institutional Fact Sheet",
+    "studentLink": "Applying as a student or parent? Explore Study Abroad",
     "facts": {
       "foundedLabel": "Headquarters",
       "foundedValue": "Dushanbe, est. Feb 2024",
-      "corridorsLabel": "Active Corridors",
+      "corridorsLabel": "Study Destinations",
       "corridorsValue": "6 Partner Countries",
-      "mouLabel": "Verified Agreements",
-      "mouValue": "KNU & Busan Women's Univ.",
+      "agreementsLabel": "Signed Agreements",
+      "agreementsValue": "KNU & Busan Women's Univ.",
       "languagesLabel": "Working Languages",
       "languagesValue": "English, Russian, Tajik"
     },
-    "photoCaptionTitle": "Official University Representation and Delegation Hosting",
+    "photoCaptionTitle": "Official University Cooperation & Delegation Hosting",
     "photoCaptionLocation": "Rudaki Avenue 53, Dushanbe 734001, Tajikistan",
-    "photoAltKorea": "Seoul skyline representing South Korea university partnership corridor",
-    "photoAltDelegation": "Salam Consulting institutional delegation meeting with university leadership",
-    "photoAltTurkiye": "Istanbul skyline representing Türkiye university partnership corridor"
-  },
-  "EngagementModels": {
-    "title": "Four Institutional Engagement Models",
-    "subtitle": "Structured B2B cooperation frameworks designed for international admissions offices, vice-rectors, and regional recruitment teams entering Tajikistan.",
-    "factSheetLink": "Review Printable Institutional Fact Sheet",
-    "contactLink": "Schedule a Director Briefing",
-    "items": {
-      "mou": {
-        "title": "Official MoU and Direct Representation",
-        "scope": "Institutional Agreement",
-        "description": "Formal Memorandum of Understanding execution with clear commission, reporting, and brand governance terms. Salam Consulting acts as an accountable local point of contact for your admissions office in Tajikistan."
-      },
-      "pipeline": {
-        "title": "Pre-Screened Applicant Pipelines",
-        "scope": "Undergraduate & Postgraduate",
-        "description": "Structured recruitment of degree-seeking students from Tajikistan and neighboring Central Asian markets. Every dossier is audited for transcript authenticity, language readiness, and financial solvency before submission."
-      },
-      "delegations": {
-        "title": "Dushanbe Campus Delegations and Education Fairs",
-        "scope": "In-Country Operations",
-        "description": "End-to-end hosting of university rectors and international admissions officers in Dushanbe, including secondary school presentations, local university roundtables, venue logistics, and qualified student interviews."
-      },
-      "mobility": {
-        "title": "Scholarship and Academic Mobility Coordination",
-        "scope": "Grants & Joint Programs",
-        "description": "Local outreach and applicant preparation for merit tuition waivers, bilateral government scholarships, foundation pathways, and CIS inter-university academic cooperation tracks."
-      }
-    }
+    "photoAltSigning": "Salam Consulting and Busan Women's University official partnership signing ceremony in Dushanbe",
+    "photoAltKorea": "Seoul skyline representing South Korea higher education destination",
+    "photoAltTurkiye": "Istanbul skyline representing Türkiye higher education destination"
   },
   "HomeAbout": {
-    "title": "Founded in February 2024 in Dushanbe, Salam Consulting provides international universities with accountable local representation in Tajikistan.",
-    "quote": "International admissions teams rarely struggle to find inquiries in Central Asia. Their real challenge is verifying academic records, financial capacity, and genuine study intent before issuing an offer. We built Salam Consulting at Rudaki Avenue 53 in Dushanbe to solve that problem directly, combining transparent MoU governance with rigorous on-the-ground screening. Our formal cooperation with Kangwon National University in January 2026 and our recruitment MoU with Busan Women's University in September 2026 reflect how we work: disciplined documentation, realistic intake targets, and direct accountability to partner institutions.",
-    "attributionName": "Abdurahmonbek Akhmedov",
-    "attributionRole": "Founder and Managing Director, Salam Consulting",
-    "attributionLocation": "Rudaki Avenue 53, Dushanbe, Tajikistan",
+    "title": "Founded in February 2024 in Dushanbe, Salam Consulting connects accredited foreign universities with prepared applicants from Tajikistan and Central Asia.",
+    "paragraph1": "Established by Abdurahmonbek Akhmedov at Rudaki Avenue 53 in Dushanbe, Salam Consulting operates both as a local institutional partner for foreign universities and as an in-person study abroad advisory office for students and families.",
+    "paragraph2": "For partner admissions offices, the team verifies academic transcripts, language certificates, financial preparation, and consular documentation prior to application submission. Its signed institutional agreements include Kangwon National University (January 2026) and Busan Women's University (September 2026), alongside bilateral campus visits in Tashkent.",
     "factSheetCta": "Open Printable Institutional Fact Sheet",
+    "studyAbroadCta": "Explore Study Abroad Destinations",
     "ledgerTitle": "Verified Entity Record",
     "milestones": {
       "hqLabel": "Headquarters",
@@ -104,224 +58,128 @@
       "knuLabel": "January 2026",
       "knuValue": "Kangwon National University (KNU) CIS Higher Education Cooperation",
       "busanLabel": "September 2026",
-      "busanValue": "Busan Women's University Official Student Recruitment MoU",
-      "scopeLabel": "Primary Mandate",
-      "scopeValue": "B2B international university partnerships and vetted regional recruitment"
+      "busanValue": "Busan Women's University Official Partnership Agreement",
+      "scopeLabel": "Core Focus",
+      "scopeValue": "International university partnerships and study abroad advisory"
     }
   },
-  "Compliance": {
-    "title": "Quality Assurance and Compliance Standards",
-    "subtitle": "Every applicant dossier passes four documented verification stages in Dushanbe prior to institutional submission, protecting partner universities' academic standing and embassy visa approval ratios.",
-    "assuranceStatement": "Incomplete applications, unverified financial guarantees, and mismatched language profiles are filtered out before reaching your admissions portal.",
-    "factSheetCta": "View Full Protocol in Partner Fact Sheet",
+  "EngagementModels": {
+    "title": "Four Institutional Cooperation Models",
+    "subtitle": "Structured partnership frameworks for international admissions offices, vice-rectors, and regional recruitment teams working in Tajikistan.",
+    "factSheetLink": "Review Printable Institutional Fact Sheet",
+    "contactLink": "Schedule a Leadership Briefing",
     "items": {
-      "academic": {
-        "title": "Academic Transcript and Credential Audit",
-        "metric": "Stage 01",
-        "description": "Original secondary certificates, university diplomas, and GPA conversions are checked against partner entry requirements and notarized translation standards."
+      "agreement": {
+        "title": "Official Partnership & Direct Representation",
+        "scope": "Institutional Agreement",
+        "description": "Formal cooperation or agency agreements establishing clear reporting, intake coordination, and accountable local representation for your university in Tajikistan."
       },
-      "language": {
-        "title": "Language Readiness Verification",
-        "metric": "Stage 02",
-        "description": "Official IELTS, TOPIK, TÖMER, or HSK certificates are verified prior to shortlisting. Candidates requiring preparatory language tracks are routed exclusively to approved foundation programs."
+      "pipeline": {
+        "title": "Pre-Screened Applicant Pipelines & Document Review",
+        "scope": "Admissions Quality",
+        "description": "Structured recruitment for undergraduate, postgraduate, and foundation tracks. Every applicant file is reviewed in Dushanbe for academic transcripts, language readiness (IELTS, TOPIK, TÖMER, HSK), sponsor financial preparation, and consular visa documentation before portal submission."
       },
-      "financial": {
-        "title": "Financial Capacity and Sponsor Screening",
-        "metric": "Stage 03",
-        "description": "Bank statements, sponsor employment records, and tuition payment readiness are reviewed with families in advance to minimize post-offer deferrals and enrollment drop-off."
+      "delegations": {
+        "title": "Dushanbe Campus Delegations & Education Fairs",
+        "scope": "In-Country Operations",
+        "description": "Local hosting of visiting university rectors and admissions officers in Dushanbe, including school presentations, local university meetings, venue coordination, and pre-scheduled candidate interviews."
       },
-      "visa": {
-        "title": "Embassy Documentation and Genuine Student Integrity",
-        "metric": "Stage 04",
-        "description": "Consular files, study plans, and interview preparation are audited line by line in Dushanbe to safeguard our partner institutions' immigration compliance record."
+      "mobility": {
+        "title": "Scholarship & Academic Mobility Coordination",
+        "scope": "Grants & Exchanges",
+        "description": "Local outreach and dossier preparation for university merit tuition waivers, bilateral government scholarships, foundation pathways, and inter-university exchange programs."
       }
     }
   },
-  "Pathfinder": {
-    "sectionTitle": "Institutional Partnership and MoU Brief",
-    "sectionSubtitle": "Outline your preferred cooperation model, active corridor, and target intake in three short steps. Your brief is routed directly to our Managing Director in Dushanbe.",
-    "stepIndicator": "Step {current} of {total}",
-    "step1Title": "Select your primary B2B engagement model",
-    "step2Title": "Specify corridor, academic scope, and target intake",
-    "step3Title": "Implementation checklist and direct executive handoff",
-    "backBtn": "Back",
-    "nextBtn": "Continue",
-    "restartBtn": "Start Over",
-    "submitBtn": "Send Partnership Brief",
-    "submittingBtn": "Sending brief…",
-    "summaryTitle": "Partnership Brief Summary",
-    "summaryModelLabel": "Engagement Model",
-    "summaryCorridorLabel": "Partner Region / Corridor",
-    "summaryScopeLabel": "Program Scope",
-    "summaryTimelineLabel": "Target Intake",
-    "summaryNotSelected": "Not selected yet",
-    "models": {
-      "mou": {
-        "title": "Official MoU and Representation",
-        "description": "Formal bilateral MoU or agency agreement establishing vetted institutional representation in Tajikistan.",
-        "h1": "Standardized legal and compliance review",
-        "h2": "Defined intake quotas and reporting cadence",
-        "h3": "Direct leadership point of contact in Dushanbe"
+  "Partners": {
+    "title": "Institutional Partners & Collaborations",
+    "subtitle": "Universities and international education organizations collaborating with Salam Consulting.",
+    "visitWebsite": "Visit partner website",
+    "fallbackPartner1": "MYAGENCY.",
+    "fallbackPartner2": "Kangwon National University (KNU)",
+    "fallbackPartner3": "SalamScholarships",
+    "fallbackPartner4": "Korea Pro Viza",
+    "fallbackPartner5": "Busan Women's University"
+  },
+  "Gallery": {
+    "title": "Official Signings, Delegations & Institutional Visits",
+    "subtitle": "Documented university cooperation ceremonies, partner office visits, and bilateral meetings across Dushanbe, Tashkent, and South Korea.",
+    "viewPhoto": "View photograph",
+    "closeLightbox": "Close photo viewer",
+    "prevPhoto": "Previous photograph",
+    "nextPhoto": "Next photograph",
+    "photoCounter": "{current} / {total}",
+    "items": {
+      "knuCooperation": {
+        "title": "Kangwon National University (KNU) CIS Higher Education Cooperation",
+        "location": "South Korea (January 2026)"
       },
-      "recruitment": {
-        "title": "Pre-Screened Applicant Pipeline",
-        "description": "Recurring undergraduate, postgraduate, or language-track admissions sourced and vetted in Dushanbe.",
-        "h1": "Four-stage academic and financial pre-screening",
-        "h2": "Verified English, Korean, Turkish, or Chinese readiness",
-        "h3": "Visa file audit prior to embassy submission"
+      "knuSigning": {
+        "title": "Kangwon National University (KNU) Partnership Agreement Signing",
+        "location": "South Korea (January 2026)"
       },
-      "delegation": {
-        "title": "Dushanbe Delegation and Fair Hosting",
-        "description": "In-country logistics, school visits, and institutional roundtables for visiting university delegations.",
-        "h1": "High-school and local university presentation schedule",
-        "h2": "Pre-qualified candidate interview sessions",
-        "h3": "Local coordination and bilingual interpretation"
+      "busanSigning": {
+        "title": "Busan Women's University Official Signing Ceremony",
+        "location": "Dushanbe, Tajikistan (September 2026)"
       },
-      "exchange": {
-        "title": "Scholarships and Academic Mobility",
-        "description": "Coordinated outreach for merit tuition waivers, government grants, and CIS institutional exchange.",
-        "h1": "Targeted high-GPA candidate identification",
-        "h2": "Co-managed scholarship dossier verification",
-        "h3": "Bilateral university partnership facilitation"
+      "tashkentTextile": {
+        "title": "Tashkent Institute of Textile and Light Industry",
+        "location": "Tashkent, Uzbekistan (Institutional Visit)"
+      },
+      "uzswluMeeting": {
+        "title": "Uzbekistan State World Languages University (UzSWLU)",
+        "location": "Tashkent, Uzbekistan (Academic Meeting)"
+      },
+      "koreaProViza": {
+        "title": "Korea Pro Viza Partner Office Visit",
+        "location": "Institutional & Visa Cooperation"
       }
-    },
-    "corridorPrompt": "University country or regional corridor",
-    "corridorFlexible": "Other Country / Multi-Campus Network",
-    "scopePrompt": "Primary academic level",
-    "scopes": {
-      "undergraduate": "Undergraduate (Bachelor's Degrees)",
-      "postgraduate": "Postgraduate (Master's & PhD)",
-      "languageTrack": "Language & Foundation Pathways",
-      "scholarshipCoop": "Merit Scholarships & Institutional Exchange"
-    },
-    "timelinePrompt": "Target launch or intake window",
-    "timelines": {
-      "upcoming": "Upcoming Intake (Spring 2027)",
-      "nextYear": "Fall 2027 Academic Cycle",
-      "exploring": "Exploratory MoU Review"
-    },
-    "readinessTitle": "Proposed Onboarding Sequence",
-    "readinessSubtitle": "Prepared for {corridor}: {model}",
-    "readiness": {
-      "r1": "Exchange institutional accreditation profile, admission criteria, and tuition schedule for Central Asian applicants.",
-      "r2": "Review draft Memorandum of Understanding (MoU) terms aligned with {model}.",
-      "r3": "Confirm recruitment calendar, scholarship quotas, and visa compliance rules for {corridor}.",
-      "r4": "Hold a 30-minute video briefing with Managing Director Abdurahmonbek Akhmedov in Dushanbe."
-    },
-    "handoffTitle": "Submit Brief to Executive Office",
-    "handoffSubtitle": "Your selections are attached automatically to our partnership intake desk.",
-    "form": {
-      "nameLabel": "Full Name and Title",
-      "namePlaceholder": "e.g., Dr. Min-Jun Park, Director of International Admissions…",
-      "institutionLabel": "University or Organization",
-      "institutionPlaceholder": "e.g., Seoul National / Partner University…",
-      "emailLabel": "Institutional Email Address",
-      "emailPlaceholder": "director@university.edu…",
-      "contactHandleLabel": "Direct Phone, WhatsApp, or Office Line (optional)",
-      "contactHandlePlaceholder": "+82 … / +90 … / +992 …",
-      "noteLabel": "Additional Context (optional)",
-      "notePlaceholder": "Share priority degree programs, target cohort size, or proposed delegation dates…",
-      "privacyNote": "Reviewed directly by Salam Consulting leadership in Dushanbe within one business day."
-    },
-    "successTitle": "Partnership Brief Received",
-    "successDescription": "Thank you. Your institutional brief has been logged with our Dushanbe executive office. Our Managing Director will respond within one business day.",
-    "successDirectPrompt": "Need to reach our executive desk directly?",
-    "errorGeneric": "We could not submit your brief right now. Please try again or email info@salamconsultingedu.com.",
-    "errorValidation": "Please enter your name and a valid email address.",
-    "studentNoticeTitle": "Applying as an individual student or parent?",
-    "studentNoticeDesc": "This corporate platform serves university and institutional partners while our dedicated student admissions portal is being prepared. Individual applicants can still reach our Dushanbe counselors directly.",
-    "studentNoticeLink": "Submit a Student Inquiry"
+    }
   },
   "Faq": {
-    "title": "Frequently Asked Questions for University Partners",
-    "subtitle": "Direct answers on MoU execution, applicant screening, delegation hosting, and intake timelines in Tajikistan.",
-    "contactPrompt": "Need specific compliance documentation for your legal office?",
-    "contactLink": "Contact Our Executive Desk",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Clear answers for international university partners as well as students and families in Tajikistan.",
+    "contactPrompt": "Need specific details for your international office or admissions plan?",
+    "contactLink": "Contact Our Dushanbe Office",
     "items": {
       "q1": {
-        "question": "How do international universities sign an official MoU with Salam Consulting in Tajikistan?",
-        "answer": "Universities initiate cooperation by submitting a partnership brief or emailing info@salamconsultingedu.com. We exchange institutional registration details and program criteria, hold an executive video call with Managing Director Abdurahmonbek Akhmedov, and execute a standard bilateral MoU or agency agreement within two to three weeks."
+        "question": "How can an international university establish an official partnership with Salam Consulting?",
+        "answer": "Universities can contact our Dushanbe office via the Contact page or email info@salamconsultingedu.com. We exchange institutional accreditation profiles and program criteria, arrange an introductory call with Managing Director Abdurahmonbek Akhmedov, and agree on a formal cooperation framework."
       },
       "q2": {
-        "question": "How does Salam Consulting pre-screen applicants and verify documents before submission?",
-        "answer": "Every candidate goes through a four-stage audit at our Dushanbe office: academic transcript and GPA verification, official language certificate screening (IELTS, TOPIK, TÖMER, or HSK), family financial capacity review, and consular visa file inspection. Only verified, genuinely eligible applicants are submitted to partner university portals."
+        "question": "How does Salam Consulting review applicant documents before university submission?",
+        "answer": "At our office at Rudaki Avenue 53 in Dushanbe, advisors verify academic transcripts and diplomas, check official language scores (such as IELTS, TOPIK, TÖMER, or HSK), review family tuition readiness, and check consular visa files before submitting complete applications to partner portals."
       },
       "q3": {
-        "question": "Can Salam Consulting organize university delegations, school visits, and education fairs in Dushanbe?",
-        "answer": "Yes. Our local team plans and hosts visiting rectors, vice-rectors, and international admissions officers in Dushanbe. Services include arranging high-school and local university presentations, managing exhibition venues, pre-qualifying attending students, and providing English, Russian, and Tajik interpretation."
+        "question": "Can Salam Consulting host visiting university delegations and education events in Dushanbe?",
+        "answer": "Yes. Our local team coordinates visiting rectors, vice-rectors, and international admissions officers in Dushanbe, including secondary school and local university meetings, event venues, candidate scheduling, and English, Russian, and Tajik interpretation."
       },
       "q4": {
-        "question": "Which international study corridors does Salam Consulting actively serve?",
-        "answer": "We currently operate active university recruitment and academic mobility corridors from Tajikistan and Central Asia to South Korea, Türkiye, Malaysia, China, Azerbaijan, and Uzbekistan, and we evaluate new institutional partnerships in accredited higher education markets worldwide."
-      },
-      "q5": {
-        "question": "What is the typical timeline from initial MoU discussion to the first enrolled student cohort?",
-        "answer": "MoU review and signing typically take two to three weeks. Localized program briefing and applicant pre-screening begin immediately upon signing, allowing partner universities to receive audited candidate dossiers within four to eight weeks ahead of Spring or Fall admission deadlines."
-      },
-      "q6": {
-        "question": "How does Salam Consulting handle individual student and family inquiries?",
-        "answer": "salamconsultingedu.com is dedicated to B2B corporate and university partnerships, while a separate student-facing portal is under development. Individual students and families from Tajikistan can contact our Dushanbe advisory desk directly through the Contact page, WhatsApp (+992 94 007 60 06), or Telegram (@salamconsultingedu)."
-      }
-    }
-  },
-  "Services": {
-    "title": "Operational Recruitment and Compliance Workflow",
-    "subtitle": "How Salam Consulting moves every vetted candidate from initial intake in Dushanbe to verified enrollment on a partner campus.",
-    "assuranceNote": "Every stage is documented in our Dushanbe CRM, giving partner admissions offices clear visibility into applicant readiness and visa timelines.",
-    "startCta": "Discuss Institutional Cooperation",
-    "factSheetCta": "Open Institutional Fact Sheet",
-    "items": {
-      "consultation": {
-        "title": "1. Institutional Alignment",
-        "description": "Mapping your university's entry requirements, tuition structure, scholarship rules, and target academic programs for the Tajik market."
-      },
-      "selection": {
-        "title": "2. Candidate Qualification",
-        "description": "Screening prospective applicants against GPA thresholds, degree prerequisites, and realistic study objectives before opening an application file."
-      },
-      "admission": {
-        "title": "3. Portal Submission Management",
-        "description": "Submitting complete, uniformly formatted dossiers directly through your university's international admissions system ahead of intake deadlines."
-      },
-      "documentation": {
-        "title": "4. Credential and Translation Audit",
-        "description": "Checking original diplomas, transcripts, notarized translations, and apostille or legalization requirements prior to institutional review."
-      },
-      "scholarship": {
-        "title": "5. Merit and Grant Allocation Support",
-        "description": "Preparing qualified candidates for university merit waivers and bilateral government scholarship tracks such as GKS, Türkiye Bursları, and CSC."
-      },
-      "visa": {
-        "title": "6. Consular and Financial Compliance",
-        "description": "Auditing sponsor bank statements, accommodation confirmations, and embassy interview readiness to protect partner visa approval metrics."
-      },
-      "predeparture": {
-        "title": "7. Pre-Departure and Arrival Handover",
-        "description": "Coordinating dormitory check-in, flight arrival schedules, and initial campus orientation so enrolled students transition smoothly into university life."
+        "question": "Can individual students and parents in Tajikistan apply for study abroad advising?",
+        "answer": "Yes. Students and families can explore destinations and our seven-step advisory process on the Study Abroad page, submit an inquiry on the Contact page, visit our Dushanbe office, or message us directly on WhatsApp (+992 94 007 60 06) and Telegram (@salamconsultingedu)."
       }
     }
   },
   "Destinations": {
-    "title": "Active University Partnership Corridors",
-    "subtitle": "Six established higher education markets where Salam Consulting manages institutional recruitment, scholarship coordination, and academic delegations from Tajikistan.",
+    "title": "Study Abroad Destinations",
+    "subtitle": "Explore six international study destinations supported by our Dushanbe advisors, with clear guidance on instruction languages, scholarships, and admission cycles.",
     "korea": "South Korea",
-    "koreaDesc": "Active institutional corridor backed by signed cooperation with Kangwon National University and Busan Women's University across STEM, business, and Korean language tracks.",
+    "koreaDesc": "Leading technology and business universities with English- and Korean-taught degree tracks, backed by our direct institutional agreements with Kangwon National University and Busan Women's University.",
     "turkiye": "Türkiye",
-    "turkiyeDesc": "Established recruitment market for English- and Turkish-taught undergraduate and postgraduate programs in medicine, engineering, architecture, and international relations.",
+    "turkiyeDesc": "Globally recognized universities offering English- and Turkish-taught undergraduate and postgraduate programs in medicine, engineering, architecture, and international relations.",
     "malaysia": "Malaysia",
-    "malaysiaDesc": "English-medium university corridor serving Central Asian students seeking internationally accredited degrees in computing, finance, and management at competitive tuition levels.",
+    "malaysiaDesc": "English-medium international universities offering globally accredited degrees in computing, finance, and hospitality at accessible tuition levels.",
     "china": "China",
-    "chinaDesc": "High-demand corridor for engineering, clinical medicine, artificial intelligence, and international trade supported by Chinese Government (CSC) and provincial university scholarships.",
+    "chinaDesc": "Major research universities in engineering, clinical medicine, artificial intelligence, and international trade supported by Chinese Government (CSC) and provincial scholarships.",
     "azerbaijan": "Azerbaijan",
-    "azerbaijanDesc": "Accessible regional partner market offering English-, Russian-, and Azerbaijani-medium programs in energy engineering, economics, and information technology.",
+    "azerbaijanDesc": "Accessible regional universities offering English-, Russian-, and Azerbaijani-medium programs in energy engineering, economics, and information technology.",
     "uzbekistan": "Uzbekistan",
-    "uzbekistanDesc": "Regional higher education corridor featuring international branch campuses and inter-university cooperation visits in Tashkent across law, computing, and business.",
-    "other": "Other Partner Regions",
-    "planWithPathfinder": "Discuss this corridor",
+    "uzbekistanDesc": "Regional higher education hub in Tashkent featuring international university branch campuses across business administration, computer science, and international law.",
+    "inquireDestination": "Inquire About Studying Here",
     "factLabels": {
       "languages": "Instruction Languages",
-      "scholarships": "Scholarship Frameworks",
-      "fields": "Primary Demand Fields",
+      "scholarships": "Scholarship Options",
+      "fields": "Popular Study Fields",
       "intakes": "Annual Intakes"
     },
     "facts": {
@@ -369,116 +227,83 @@
       }
     }
   },
-  "Partners": {
-    "title": "Institutional Partners and Collaborations",
-    "subtitle": "Universities and international education organizations working with Salam Consulting.",
-    "visitWebsite": "Visit institutional website",
-    "fallbackPartner1": "MYAGENCY.",
-    "fallbackPartner2": "Kangwon National University (KNU)",
-    "fallbackPartner3": "SalamScholarships",
-    "fallbackPartner4": "Korea Pro Viza",
-    "fallbackPartner5": "Busan Women's University"
-  },
-  "Gallery": {
-    "title": "Delegations, MoU Signings and Institutional Visits",
-    "subtitle": "Documented bilateral meetings, formal agreement exchanges, and academic workshops across Dushanbe, Tashkent, and South Korea.",
-    "viewPhoto": "View photograph",
-    "showAll": "View all {count} photographs",
-    "showLess": "Show fewer photographs",
-    "closeLightbox": "Close photo viewer",
-    "prevPhoto": "Previous photograph",
-    "nextPhoto": "Next photograph",
-    "photoCounter": "{current} / {total}",
-    "eventAlt": "Salam Consulting institutional meeting and education event {number}",
+  "Services": {
+    "title": "Seven-Stage Student Advisory Roadmap",
+    "subtitle": "Step-by-step guidance from our Dushanbe office—helping students and families move smoothly from choosing a university to arriving on campus abroad.",
+    "assuranceNote": "Every student works directly with our advisors at Rudaki Avenue 53 in Dushanbe, with transparent document checklists and direct family communication at each milestone.",
+    "startCta": "Book a Consultation",
+    "factSheetCta": "Representing a university? View Institutional Fact Sheet",
     "items": {
-      "knuMou": {
-        "title": "Kangwon National University (KNU) CIS Cooperation Exchange",
-        "location": "Chuncheon, South Korea (January 2026)"
+      "consultation": {
+        "title": "1. Initial Consultation",
+        "description": "Reviewing academic background, language level, career goals, and family budget to identify realistic international study pathways."
       },
-      "busanMou": {
-        "title": "Busan Women's University MoU Signing Ceremony",
-        "location": "Dushanbe, Tajikistan (September 2026)"
+      "selection": {
+        "title": "2. University & Program Selection",
+        "description": "Shortlisting accredited universities, degree tracks, and foundation programs that fit your profile and target intake."
       },
-      "uzswluMeeting": {
-        "title": "Uzbekistan State World Languages University Visit",
-        "location": "Tashkent, Uzbekistan (Academic Cooperation)"
+      "documentation": {
+        "title": "3. Document Review & Translation",
+        "description": "Checking school certificates, diplomas, transcripts, notarized translations, and apostille or legalization requirements before submission."
       },
-      "tashkentDelegation": {
-        "title": "Tashkent Higher Education Leadership Delegation",
-        "location": "Tashkent, Uzbekistan (Campus Exchange)"
+      "admission": {
+        "title": "4. University Application Submission",
+        "description": "Preparing and submitting complete application packages directly through university portals ahead of admission deadlines."
       },
-      "leadershipAward": {
-        "title": "International Education and Leadership Forum",
-        "location": "Regional Summit (Institutional Representation)"
+      "scholarship": {
+        "title": "5. Scholarship & Tuition Waiver Guidance",
+        "description": "Identifying eligible merit tuition waivers and bilateral government scholarships such as GKS, Türkiye Bursları, and CSC."
       },
-      "youthWorkshop": {
-        "title": "International Higher Education Workshop",
-        "location": "Summer School 2025 (Academic Outreach)"
+      "visa": {
+        "title": "6. Consular & Visa File Preparation",
+        "description": "Reviewing bank statements, sponsor records, study plans, and embassy interview preparation so your consular file is complete."
+      },
+      "predeparture": {
+        "title": "7. Pre-Departure & Campus Arrival",
+        "description": "Supporting dormitory registration, flight arrival planning, and initial orientation before you travel abroad."
       }
     }
   },
-  "About": {
-    "title": "Corporate Profile",
-    "subtitle": "Institutional university partnerships headquartered in Dushanbe, Tajikistan",
-    "storyTitle": "Founding Record",
-    "storyDesc": "Salam Consulting was founded in February 2024 in Dushanbe, Tajikistan, by Abdurahmonbek Akhmedov to connect accredited international universities with verified applicants across Tajikistan and Central Asia.",
-    "missionTitle": "Mandate",
-    "missionDesc": "To serve as an accountable regional partner for international admissions offices through documented applicant pre-screening, formal MoU execution, and in-country delegation operations.",
-    "visionTitle": "Long-Term Standard",
-    "visionDesc": "To set the benchmark in Central Asia for transparent university representation, verified student documentation, and sustained institutional compliance.",
-    "whyUsTitle": "Institutional Accountability",
-    "whyUsDesc": "Partner universities receive audited academic transcripts, confirmed language scores, and transparent financial reviews before an admission decision is made.",
-    "values": {
-      "integrity": "Documented Integrity",
-      "excellence": "Verification Discipline",
-      "innovation": "Operational Clarity"
-    }
-  },
   "Contact": {
-    "title": "Executive Contact and Partnership Desk",
-    "subtitle": "Reach our Dushanbe office to discuss a university MoU, request institutional compliance details, or schedule a visiting delegation.",
+    "title": "Contact & Partnership Desk",
+    "subtitle": "Reach our Dushanbe office to discuss an official university partnership, plan a visiting delegation, or schedule a study abroad consultation.",
     "form": {
       "name": "Full Name",
-      "namePlaceholder": "e.g., Dr. Min-Jun Park…",
+      "namePlaceholder": "Enter your full name…",
       "email": "Email Address",
-      "emailPlaceholder": "director@university.edu…",
+      "emailPlaceholder": "you@example.com…",
       "subject": "Subject",
-      "subjectPlaceholder": "University MoU proposal, delegation visit, or general inquiry…",
+      "subjectPlaceholder": "University partnership, delegation visit, or study abroad inquiry…",
       "message": "Message",
-      "messagePlaceholder": "Share your institution name, target corridor, or inquiry details…",
+      "messagePlaceholder": "Share your institution or study goals, preferred country, and any questions…",
       "submit": "Send Inquiry",
       "sending": "Sending…",
       "successTitle": "Inquiry Received",
-      "successDescription": "Thank you for contacting Salam Consulting. Our executive team in Dushanbe will review your message and reply within one business day.",
+      "successDescription": "Thank you for contacting Salam Consulting. Our team in Dushanbe has received your message and will follow up shortly.",
       "sendAnother": "Send Another Message",
       "errorGeneric": "We could not send your message. Please verify your details and try again."
     },
     "headquartersLabel": "Dushanbe Headquarters",
     "headquartersAddressLine1": "Rudaki Avenue 53",
     "headquartersAddressLine2": "Dushanbe 734001, Tajikistan",
-    "emailLabel": "Executive Email",
-    "sendEmail": "Send Email",
+    "emailLabel": "Official Email",
     "officeHoursLabel": "Office Hours",
     "officeHoursValue": "Mon–Sat, 09:00–18:00 (Dushanbe Time)",
-    "fastestResponse": "Direct Executive Line",
-    "messageWhatsapp": "Message us on WhatsApp",
+    "fastestResponse": "Direct Phone / WhatsApp",
     "startChat": "WhatsApp (+992 94 007 60 06)",
     "telegramSupport": "Telegram Desk",
-    "messageTelegram": "Message us on Telegram",
     "openTelegram": "Telegram (@salamconsultingedu)",
     "mapTitle": "Salam Consulting headquarters map at Rudaki Avenue 53, Dushanbe, Tajikistan",
-    "studentPortalNote": "Individual students and families from Tajikistan may also use this form or our direct WhatsApp and Telegram channels while our dedicated student admissions portal is being launched.",
-    "factSheetPrompt": "Evaluating Salam Consulting for your university leadership or legal office?",
+    "advisoryNote": "Both international university representatives and individual students or parents may use this form, WhatsApp, or Telegram to reach our Dushanbe office directly.",
+    "factSheetPrompt": "Evaluating Salam Consulting for your university leadership or international office?",
     "factSheetLink": "Open Printable Institutional Fact Sheet"
   },
   "Footer": {
-    "empowering": "B2B international university partnerships, verified applicant screening, and institutional representation headquartered in Dushanbe, Tajikistan.",
+    "empowering": "International university partnerships, applicant document review, and study abroad advisory headquartered in Dushanbe, Tajikistan.",
     "hqLabel": "Dushanbe Headquarters",
-    "destinationsHeading": "Active Corridors",
-    "quickLinks": "Corporate",
-    "directChannels": "Direct Channels & Office",
-    "directAdvisoryHeading": "Executive Desk",
-    "pathfinderLink": "Partnership Brief",
+    "destinationsHeading": "Study Destinations",
+    "quickLinks": "Navigation",
+    "directAdvisoryHeading": "Direct Channels",
     "factSheetLink": "Institutional Fact Sheet",
     "address": "Rudaki Avenue 53, Dushanbe 734001, Tajikistan",
     "hoursLabel": "Mon–Sat, 09:00–18:00 (TJ)",
@@ -490,13 +315,13 @@
     "telegramLabel": "Salam Consulting on Telegram"
   },
   "Cta": {
-    "title": "Evaluate a Tajikistan Partnership for Your Next Intake",
-    "description": "Schedule a direct briefing with our Dushanbe leadership or download our printable institutional fact sheet for your international office.",
-    "primaryBtn": "Schedule a Briefing",
+    "title": "Ready to Partner or Plan Your Studies Abroad?",
+    "description": "Contact our Dushanbe office to discuss an institutional university agreement, schedule a student consultation, or print our partner fact sheet.",
+    "primaryBtn": "Contact Our Office",
     "secondaryBtn": "Print Partner Fact Sheet"
   },
   "PartnersBrief": {
-    "backToSite": "Back to Overview",
+    "backToSite": "Back to Home",
     "printBtn": "Print / Save as PDF",
     "contactBtn": "Schedule Briefing",
     "documentType": "Institutional Fact Sheet",
@@ -516,46 +341,64 @@
     "languagesValue": "English, Russian, Tajik",
     "coverageLabel": "Primary Market Coverage",
     "coverageValue": "Tajikistan and Central Asia",
-    "capabilitiesHeading": "2. B2B Institutional Capabilities",
-    "complianceHeading": "3. Applicant Screening and Compliance Protocol",
-    "corridorsHeading": "4. Active University Corridors and Demand Profile",
-    "corridorColCountry": "Corridor",
+    "capabilitiesHeading": "2. Institutional Cooperation Capabilities",
+    "screeningHeading": "3. Applicant Document Review & Verification",
+    "screening": {
+      "academic": {
+        "title": "Academic Transcript & Credential Review",
+        "description": "Original secondary certificates, university diplomas, GPA conversions, and notarized translations are checked against partner entry requirements."
+      },
+      "language": {
+        "title": "Language Readiness Verification",
+        "description": "Official IELTS, TOPIK, TÖMER, or HSK certificates are reviewed prior to shortlisting; applicants needing language study are routed to approved preparatory tracks."
+      },
+      "financial": {
+        "title": "Financial Capacity & Sponsor Preparation",
+        "description": "Bank statements, sponsor records, and tuition payment plans are reviewed with families in advance to reduce post-offer drop-off."
+      },
+      "visa": {
+        "title": "Embassy Documentation & Visa Readiness",
+        "description": "Consular files, study plans, and interview preparation are reviewed in Dushanbe to support smooth visa applications."
+      }
+    },
+    "corridorsHeading": "4. Active Study Destinations & Demand Profile",
+    "corridorColCountry": "Destination",
     "corridorColLanguages": "Instruction",
     "corridorColFields": "Primary Demand Fields",
     "corridorColIntakes": "Intakes",
-    "milestonesHeading": "5. Verified Institutional Agreements and Activity",
+    "milestonesHeading": "5. Verified Institutional Agreements & Visits",
     "milestone1Date": "September 2026",
     "milestone1Title": "Busan Women's University (South Korea)",
-    "milestone1Detail": "Official student recruitment and institutional cooperation Memorandum of Understanding signed in Dushanbe.",
+    "milestone1Detail": "Official educational cooperation and student recruitment agreement signed in Dushanbe, Tajikistan.",
     "milestone2Date": "January 2026",
     "milestone2Title": "Kangwon National University — KNU (South Korea)",
-    "milestone2Detail": "CIS Higher Education Cooperation and bilateral institutional exchange established in Chuncheon.",
-    "milestone3Date": "2025–2026",
-    "milestone3Title": "Regional Higher Education Delegations (Tashkent & Dushanbe)",
-    "milestone3Detail": "Bilateral campus visits with Uzbekistan State World Languages University and regional higher education leadership.",
+    "milestone2Detail": "CIS Higher Education Cooperation and official institutional partnership agreement signed.",
+    "milestone3Date": "Regional Visits",
+    "milestone3Title": "Tashkent Higher Education Institutional Visits (Uzbekistan)",
+    "milestone3Detail": "Bilateral campus visits with Uzbekistan State World Languages University (UzSWLU) and Tashkent Institute of Textile and Light Industry.",
     "contactsHeading": "6. Direct Executive Contacts",
-    "emailLabel": "Executive Email",
+    "emailLabel": "Official Email",
     "whatsappLabel": "Direct Phone / WhatsApp",
     "telegramLabel": "Telegram",
     "hoursLabel": "Office Hours",
-    "websiteLabel": "Corporate Platform",
-    "studentNote": "Note on individual applicants: Salam Consulting operates a separate student counseling workflow in Dushanbe while our dedicated student portal launches. All B2B institutional proposals are handled directly by the Managing Director.",
+    "websiteLabel": "Website",
+    "studentNote": "Note: In addition to institutional university partnerships, Salam Consulting advises individual students and families from its Dushanbe headquarters at Rudaki Avenue 53.",
     "footerNotice": "Salam Consulting | Rudaki Avenue 53, Dushanbe 734001, Tajikistan | www.salamconsultingedu.com"
   },
   "Metadata": {
-    "title": "Salam Consulting | B2B International University Partnerships in Tajikistan",
-    "description": "Dushanbe-based corporate platform for international university partnerships, official MoU execution, pre-screened applicant recruitment, and campus delegations in Tajikistan and Central Asia.",
-    "studyAbroadTitle": "Active University Partnership Corridors | Salam Consulting",
-    "studyAbroadDescription": "Explore Salam Consulting's six active higher education corridors across South Korea, Türkiye, Malaysia, China, Azerbaijan, and Uzbekistan, backed by four-stage applicant compliance screening.",
-    "contactTitle": "Executive Contact & Partnership Desk | Salam Consulting Dushanbe",
-    "contactDescription": "Contact Salam Consulting headquarters at Rudaki Avenue 53, Dushanbe for university MoU agreements, delegation hosting, or student inquiries.",
+    "title": "Salam Consulting | International University Partnerships & Study Abroad in Tajikistan",
+    "description": "Dushanbe-based international university partnership firm and study abroad advisory connecting accredited foreign universities with applicants in Tajikistan and Central Asia.",
+    "studyAbroadTitle": "Study Abroad Destinations & Advisory | Salam Consulting",
+    "studyAbroadDescription": "Explore study abroad options in South Korea, Türkiye, Malaysia, China, Azerbaijan, and Uzbekistan with seven-stage advising from our Dushanbe office.",
+    "contactTitle": "Contact & Partnership Desk | Salam Consulting Dushanbe",
+    "contactDescription": "Contact Salam Consulting headquarters at Rudaki Avenue 53, Dushanbe for university partnership agreements, delegation hosting, or study abroad consultations.",
     "partnersBriefTitle": "Institutional Partnership Fact Sheet (Printable PDF) | Salam Consulting",
-    "partnersBriefDescription": "Print-ready executive fact sheet covering Salam Consulting's Dushanbe corporate profile, MoU capabilities, compliance standards, active corridors, and verified university partnerships.",
-    "orgDescription": "B2B international university partnership firm in Dushanbe, Tajikistan providing official MoU representation, pre-screened Central Asian applicant pipelines, and campus delegation hosting.",
-    "serviceMou": "Official University MoU Execution and Local Representation in Tajikistan",
-    "serviceScreening": "Pre-Screened Central Asian Applicant Pipelines and Document Verification",
+    "partnersBriefDescription": "Print-ready executive fact sheet covering Salam Consulting's Dushanbe corporate profile, institutional cooperation models, applicant screening, active destinations, and verified partnerships.",
+    "orgDescription": "International university partnership firm and study abroad advisory in Dushanbe, Tajikistan providing official institutional representation, applicant document review, and delegation hosting.",
+    "servicePartnerships": "Official University Cooperation Agreements and Local Representation in Tajikistan",
+    "serviceScreening": "Pre-Screened Central Asian Applicant Pipelines and Document Review",
     "serviceDelegations": "Dushanbe University Delegation Hosting and Education Fair Operations",
-    "serviceScholarships": "Merit Scholarship and Bilateral Academic Mobility Coordination"
+    "serviceScholarships": "Study Abroad Advisory, Scholarships, and Academic Mobility Coordination"
   },
   "Admin": {
     "sidebar": {
@@ -586,7 +429,6 @@
     },
     "dashboard": {
       "greeting": "Operations Overview",
-      "overview": "Platform Overview",
       "waitingResponse": "You have {count} new leads waiting for a response.",
       "allCaughtUp": "All caught up. No pending inquiries right now.",
       "vipActionRequired": "{count} VIP / B2B pending",
@@ -596,17 +438,12 @@
       "vipLeads": "VIP & B2B Leads",
       "contacted": "Contacted",
       "conversion": "Response Rate",
-      "enrolledAndMou": "{count} enrolled / MoU",
-      "cmsInventory": "CMS Inventory",
+      "enrolledAndMou": "{count} enrolled / agreement",
       "cmsDestinationsCount": "{count} destinations",
       "cmsPartnersCount": "{count} partners",
-      "smartInsights": "Smart Insights",
-      "insightsText": "You have {unread} new leads waiting for your response.",
       "chartTitle": "Inquiry Activity",
       "chartSubtitle": "New leads received over the last 7 days",
       "noChartData": "No new leads recorded in the last 7 days.",
-      "recentLeads": "Recent Inquiries",
-      "viewAll": "View all leads",
       "dbNotConfigured": "Supabase CRM is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in your environment.",
       "loadError": "Could not load dashboard metrics from Supabase.",
       "intelligence": {
@@ -633,6 +470,7 @@
       "allStatuses": "All Statuses",
       "tableView": "Table",
       "kanbanView": "Kanban",
+      "exportCsv": "Export CSV",
       "viewSwitcherLabel": "CRM view mode",
       "segmentFilterLabel": "Lead segment filter",
       "dismissNotice": "Dismiss notification",
@@ -644,7 +482,7 @@
       "copied": "Copied",
       "moveStage": "Move stage",
       "noInquiriesColumn": "No leads in this stage",
-      "pathfinderBrief": "Pathfinder Intake Brief",
+      "pathfinderBrief": "Structured Intake Brief",
       "trackLabel": "Track",
       "focusLabel": "Focus",
       "objectiveLabel": "Objective",
@@ -652,48 +490,46 @@
       "contactHandleLabel": "Phone / Messenger",
       "clientNoteLabel": "Client Note",
       "leadIdLabel": "Lead ID",
-      "receivedAtLabel": "Received",
       "closeDrawer": "Close lead details",
       "statusUpdated": "Pipeline stage updated.",
       "nameUpdated": "Client name updated.",
       "noteAdded": "Note saved to lead timeline.",
+      "leadDeleted": "Lead permanently deleted.",
+      "deleteLead": "Delete Lead",
+      "deleteLeadHint": "Remove spam or test inquiries permanently.",
+      "confirmDeleteLead": "Delete this lead permanently?",
+      "confirmDeleteAction": "Confirm Delete",
+      "cancelDelete": "Cancel",
+      "deletingLead": "Deleting…",
       "updateError": "Could not save changes. Reverted to previous state.",
       "dbNotConfigured": "Supabase CRM is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to manage leads.",
       "loadError": "Failed to load CRM leads from Supabase.",
       "table": {
         "client": "Client",
-        "service": "Subject & Track",
+        "service": "Subject & Message",
         "date": "Received",
         "status": "Stage",
-        "telemetry": "Location & Device",
-        "actions": "Actions"
+        "telemetry": "Location & Device"
       },
       "status": {
         "new": "New Inquiry",
         "contacted": "Contacted",
         "meeting": "Meeting Scheduled",
         "contract": "Contract Sent",
-        "mou": "MOU Signed",
+        "mou": "Agreement",
         "enrolled": "Enrolled",
         "rejected": "Rejected"
       },
       "empty": "No leads recorded yet.",
       "leadsCount": "{count} leads",
-      "vipClient": "VIP · B2B",
       "copyEmail": "Copy Email",
       "noClientsFound": "No leads match your current search or filter."
     },
     "settings": {
       "title": "System Configuration",
       "subtitle": "Live server-verified status of database, messaging, security, and analytics integrations.",
-      "general": "Security & Authentication",
-      "generalDesc": "Server-side environment checks enforced on every admin request.",
-      "emailNotifications": "Resend Transactional Email",
-      "emailNotificationsDesc": "Sends inquiry notifications and trilingual client confirmations.",
-      "telegramAlerts": "Telegram VIP & Error Alerts",
-      "telegramAlertsDesc": "Real-time Telegram alerts for VIP/B2B leads and database failures.",
-      "save": "Save Changes",
-      "connectBot": "Environment Setup",
+      "telegramAlerts": "Telegram Lead & Error Alerts",
+      "telegramAlertsDesc": "Real-time Telegram alerts for all incoming inquiries and database errors.",
       "platformIntegrations": "Platform Integrations",
       "platformIntegrationsDesc": "Real runtime configuration status read securely from server environment variables.",
       "supabaseCRM": "Supabase CRM & CMS",
@@ -708,16 +544,12 @@
       "jwtAuthDesc": "HS256 signing secret (requires minimum 32 characters).",
       "adminPassword": "Admin Access Password",
       "adminPasswordDesc": "Constant-time SHA-256 verified admin login secret.",
-      "connected": "Configured",
       "configured": "Configured",
       "notConfigured": "Not Configured",
-      "activeLabel": "Active",
-      "missingLabel": "Missing",
       "envReadOnlyNotice": "Integrations are managed through deployment environment variables (.env / Vercel) for security. Restart or redeploy after changing secrets.",
       "securitySectionTitle": "Authentication & Rate-Limit Guardrails",
       "securitySectionDesc": "Fail-closed controls protecting Salam HQ and public contact endpoints.",
-      "envVarLabel": "Required env vars",
-      "telegramEnvHint": "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in your deployment environment."
+      "envVarLabel": "Required env vars"
     },
     "content": {
       "title": "Content Management",
@@ -727,9 +559,9 @@
       "addDestination": "Add Destination",
       "addPartner": "Add Partner",
       "noDestinationsTitle": "No custom destinations yet",
-      "noDestinationsDesc": "The public site displays the 6 built-in corridors until you publish custom destinations here.",
+      "noDestinationsDesc": "Custom entries are merged with the 6 built-in destinations on the Study Abroad page.",
       "noPartnersTitle": "No custom partners yet",
-      "noPartnersDesc": "Add accredited partner universities and institutional logos to showcase on the home page.",
+      "noPartnersDesc": "Custom partners are merged with the built-in partner showcase on the home page.",
       "addDestinationModalTitle": "Add Study Destination",
       "addPartnerModalTitle": "Add Institutional Partner",
       "nameLabel": "Name",
@@ -737,7 +569,7 @@
       "imageUrlLabel": "Image URL",
       "logoUrlLabel": "Logo URL",
       "websiteUrlLabel": "Website URL",
-      "namePlaceholderDest": "e.g., South Korea…",
+      "namePlaceholderDest": "e.g., Germany…",
       "namePlaceholderPartner": "e.g., Kangwon National University…",
       "descriptionPlaceholder": "Concise overview of academic programs and scholarships…",
       "imageUrlHint": "Use https:// (Supabase Storage, salamconsultingedu.com, images.unsplash.com) or a local /destinations/… path.",
@@ -746,10 +578,8 @@
       "urlInvalidHttp": "URL must use https:// (or a relative /path for images).",
       "urlUnconfiguredHost": "External host is not in next.config.ts remotePatterns; public cards will use a safe fallback.",
       "urlValidPreview": "Verified safe image URL.",
-      "loading": "Loading…",
       "noDescription": "No description provided.",
       "visitWebsite": "Visit site",
-      "confirmDelete": "Delete this item?",
       "confirmDeleteAction": "Confirm Delete",
       "dbNotConfigured": "Supabase CMS is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to manage content.",
       "cancel": "Cancel",
@@ -760,22 +590,13 @@
       "delete": "Delete"
     },
     "kanban": {
-      "search": "Search leads (⌘K)…",
       "pipelineStage": "Pipeline Stage",
       "initialRequest": "Inquiry Message",
-      "internalNotes": "Internal Notes",
-      "internalNotesDesc": "Add private advisor notes to this lead.",
       "addNote": "Add Note",
-      "tasks": "Tasks",
-      "noPendingTasks": "No pending tasks",
-      "addTask": "Add Task",
       "smartTelemetry": "Telemetry & Attribution",
       "trafficSource": "Traffic Source",
-      "campaign": "Campaign",
       "directOrganic": "Direct / Organic",
-      "ref": "Referrer",
       "deviceOS": "Device & OS",
-      "locationData": "Location & Network",
       "ip": "IP",
       "unknown": "Unknown",
       "unknownLocation": "Unknown Location",

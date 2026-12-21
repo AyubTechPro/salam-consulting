@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Hero from '@/components/Hero';
-import EngagementModels from '@/components/EngagementModels';
 import HomeAbout from '@/components/HomeAbout';
+import EngagementModels from '@/components/EngagementModels';
 import PartnerLogos from '@/components/PartnerLogos';
-import ComplianceStandards from '@/components/ComplianceStandards';
 import Gallery from '@/components/Gallery';
-import Pathfinder from '@/components/Pathfinder';
 import Faq from '@/components/Faq';
 import Cta from '@/components/Cta';
 import { getSupabasePublic } from '@/lib/supabase';
@@ -44,18 +42,12 @@ export default async function Home({
 
   const supabase = getSupabasePublic();
 
-  const [tFaq, partnersResult, destinationsResult] = await Promise.all([
+  const [tFaq, partnersResult] = await Promise.all([
     getTranslations({ locale: safeLocale, namespace: 'Faq' }),
     supabase
       ? supabase
           .from('partners')
           .select('id, name, logo_url, website_url')
-          .order('created_at', { ascending: false })
-      : Promise.resolve({ data: [] }),
-    supabase
-      ? supabase
-          .from('destinations')
-          .select('id, name')
           .order('created_at', { ascending: false })
       : Promise.resolve({ data: [] }),
   ]);
@@ -75,12 +67,10 @@ export default async function Home({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <Hero />
-      <EngagementModels />
       <HomeAbout />
+      <EngagementModels />
       <PartnerLogos partners={partnersResult.data || []} />
-      <ComplianceStandards />
       <Gallery />
-      <Pathfinder destinations={destinationsResult.data || []} />
       <Faq />
       <Cta />
     </main>

@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { MapPin, Mail, Send, MessageCircle, Clock } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
-import { useIsWinterClient } from '@/components/WinterOrnaments';
 
 const FOOTER_DESTINATIONS = [
   'korea',
@@ -20,7 +19,6 @@ export default function Footer() {
   const tDest = useTranslations('Destinations');
   const tFooter = useTranslations('Footer');
   const pathname = usePathname();
-  const isWinter = useIsWinterClient();
 
   if (pathname.includes('/admin')) {
     return null;
@@ -28,12 +26,6 @@ export default function Footer() {
 
   return (
     <footer className="relative bg-[#0A192F] border-t border-white/10 text-white print:hidden">
-      {isWinter ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5B95C]/45 to-transparent"
-        />
-      ) : null}
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
         {/* 4 Balanced Executive Columns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-10 pb-12 border-b border-white/10">
@@ -85,7 +77,7 @@ export default function Footer() {
               {FOOTER_DESTINATIONS.map((corridor) => (
                 <li key={corridor}>
                   <Link
-                    href={`/?destination=${corridor}#pathfinder`}
+                    href="/study-abroad"
                     className="text-[#CBD5E1] hover:text-[#F3D999] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
                   >
                     {tDest(corridor)}
@@ -127,14 +119,6 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#pathfinder"
-                  className="text-[#CBD5E1] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
-                >
-                  {tFooter('pathfinderLink')}
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/contact"
                   className="text-[#CBD5E1] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
                 >
@@ -144,7 +128,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: Direct Advisory */}
+          {/* Column 4: Direct Channels */}
           <div className="lg:col-span-3 min-w-0">
             <h2 className="text-sm font-semibold text-white mb-5">
               {tFooter('directAdvisoryHeading')}
@@ -213,7 +197,7 @@ export default function Footer() {
 
           <div className="flex items-center gap-2.5">
             <a
-              href="https://www.instagram.com/salamconsultingedu?igsh=MWl0ZGk4Zm94NmhpNw=="
+              href="https://www.instagram.com/salamconsultingedu"
               target="_blank"
               rel="noopener noreferrer"
               aria-label={tFooter('instagramLabel')}

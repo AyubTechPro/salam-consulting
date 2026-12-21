@@ -5,8 +5,8 @@ import { buildLocalizedMetadata } from '@/lib/seo';
 import { routing } from '@/i18n/routing';
 import PartnerBriefPrintBar from '@/components/PartnerBriefPrintBar';
 
-const CAPABILITY_KEYS = ['mou', 'pipeline', 'delegations', 'mobility'] as const;
-const COMPLIANCE_KEYS = ['academic', 'language', 'financial', 'visa'] as const;
+const CAPABILITY_KEYS = ['agreement', 'pipeline', 'delegations', 'mobility'] as const;
+const SCREENING_KEYS = ['academic', 'language', 'financial', 'visa'] as const;
 const CORRIDOR_KEYS = [
   'korea',
   'turkiye',
@@ -45,10 +45,9 @@ export default async function PartnersBriefPage({
     ? locale
     : routing.defaultLocale;
 
-  const [tBrief, tModels, tCompliance, tDest, tFooter] = await Promise.all([
+  const [tBrief, tModels, tDest, tFooter] = await Promise.all([
     getTranslations({ locale: safeLocale, namespace: 'PartnersBrief' }),
     getTranslations({ locale: safeLocale, namespace: 'EngagementModels' }),
-    getTranslations({ locale: safeLocale, namespace: 'Compliance' }),
     getTranslations({ locale: safeLocale, namespace: 'Destinations' }),
     getTranslations({ locale: safeLocale, namespace: 'Footer' }),
   ]);
@@ -143,7 +142,7 @@ export default async function PartnersBriefPage({
             </dl>
           </section>
 
-          {/* Section 2: B2B Institutional Capabilities */}
+          {/* Section 2: Institutional Capabilities */}
           <section className="py-7 border-b border-[#E5E5E0] print-section">
             <h2 className="text-base font-semibold text-[#111827] mb-4">
               {tBrief('capabilitiesHeading')}
@@ -170,26 +169,26 @@ export default async function PartnersBriefPage({
             </div>
           </section>
 
-          {/* Section 3: Applicant Screening & Compliance Protocol */}
+          {/* Section 3: Applicant Screening & Documentation Review */}
           <section className="py-7 border-b border-[#E5E5E0] print-section">
             <h2 className="text-base font-semibold text-[#111827] mb-4">
-              {tBrief('complianceHeading')}
+              {tBrief('screeningHeading')}
             </h2>
             <ol className="divide-y divide-[#ECECE7] border-t border-[#E5E5E0]">
-              {COMPLIANCE_KEYS.map((key) => (
+              {SCREENING_KEYS.map((key, index) => (
                 <li
                   key={key}
                   className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-6 items-baseline"
                 >
-                  <span className="sm:col-span-2 font-mono text-xs font-semibold text-[#0B489A]">
-                    {tCompliance(`items.${key}.metric`)}
+                  <span className="sm:col-span-2 font-mono text-xs font-semibold text-[#0B489A] tabular-nums">
+                    0{index + 1}
                   </span>
                   <div className="sm:col-span-10">
                     <h3 className="text-sm font-semibold text-[#111827]">
-                      {tCompliance(`items.${key}.title`)}
+                      {tBrief(`screening.${key}.title`)}
                     </h3>
                     <p className="mt-1 text-sm text-[#4B5563] leading-relaxed">
-                      {tCompliance(`items.${key}.description`)}
+                      {tBrief(`screening.${key}.description`)}
                     </p>
                   </div>
                 </li>
@@ -197,7 +196,7 @@ export default async function PartnersBriefPage({
             </ol>
           </section>
 
-          {/* Section 4: Active Corridors Table */}
+          {/* Section 4: Active Destinations Table */}
           <section className="py-7 border-b border-[#E5E5E0] print-section">
             <h2 className="text-base font-semibold text-[#111827] mb-4">
               {tBrief('corridorsHeading')}
@@ -234,7 +233,7 @@ export default async function PartnersBriefPage({
             </div>
           </section>
 
-          {/* Section 5: Verified Agreements & Activity */}
+          {/* Section 5: Verified Institutional Activity */}
           <section className="py-7 border-b border-[#E5E5E0] print-section">
             <h2 className="text-base font-semibold text-[#111827] mb-4">
               {tBrief('milestonesHeading')}

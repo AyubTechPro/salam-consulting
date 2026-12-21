@@ -18,40 +18,36 @@ export default function HomeAbout() {
   return (
     <section
       id="about"
-      className="py-16 md:py-24 bg-[#FBFBF9] border-b border-[#E5E5E0]"
+      className="py-16 md:py-24 bg-white border-b border-[#E5E5E0]"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left 60%: Managing Director Statement */}
+          {/* Left 60%: Factual Third-Person Company Profile */}
           <div className="lg:col-span-7 min-w-0">
             <h2 className="font-editorial text-[1.75rem] sm:text-[2.15rem] lg:text-[2.45rem] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111827] text-balance">
               {t('title')}
             </h2>
 
-            <blockquote className="mt-8 pl-5 sm:pl-6 border-l-2 border-[#0B489A]">
-              <p className="text-[15.5px] sm:text-base text-[#374151] leading-[1.75] max-w-[62ch]">
-                “{t('quote')}”
-              </p>
-              <footer className="mt-5">
-                <p className="text-sm font-semibold text-[#111827]">
-                  {t('attributionName')}
-                </p>
-                <p className="text-xs text-[#4B5563] mt-0.5">
-                  {t('attributionRole')}
-                </p>
-                <p className="text-xs text-[#6B7280] mt-0.5">
-                  {t('attributionLocation')}
-                </p>
-              </footer>
-            </blockquote>
+            <div className="mt-6 space-y-4 text-[15.5px] sm:text-base text-[#4B5563] leading-[1.72] max-w-[62ch]">
+              <p>{t('paragraph1')}</p>
+              <p>{t('paragraph2')}</p>
+            </div>
 
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap items-center gap-6">
               <Link
                 href="/partners-brief"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B489A] hover:text-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] rounded"
               >
                 <span>{t('factSheetCta')}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="/study-abroad"
+                className="inline-flex items-center gap-2 text-sm font-medium text-[#4B5563] hover:text-[#111827] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] rounded"
+              >
+                <span>{t('studyAbroadCta')}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </Link>
             </div>
           </div>

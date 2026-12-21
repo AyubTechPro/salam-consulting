@@ -11,7 +11,6 @@ import { Suspense } from 'react';
 import { routing } from '@/i18n/routing';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import WinterSnowfall from '@/components/WinterSnowfall';
 import { PostHogProvider, PostHogPageview } from '@/lib/posthog';
 import {
   buildLocalizedMetadata,
@@ -64,12 +63,13 @@ export async function generateMetadata({
     }),
     keywords: [
       'international university partnerships Tajikistan',
-      'B2B university recruitment Central Asia',
-      'university MoU Dushanbe',
+      'study abroad consulting Dushanbe',
+      'university institutional agreements Central Asia',
       'Salam Consulting',
       'Abdurahmonbek Akhmedov',
       'higher education partnerships South Korea Turkiye Malaysia China',
-      'шарикии донишгоҳӣ Тоҷикистон',
+      'таҳсил дар хориҷа Тоҷикистон',
+      'шарикии донишгоҳӣ Душанбе',
       'партнерства с университетами Таджикистан',
     ],
   };
@@ -96,7 +96,7 @@ export default async function RootLayout(props: {
     locale,
     orgDescription: tMeta('orgDescription'),
     services: {
-      mou: tMeta('serviceMou'),
+      partnerships: tMeta('servicePartnerships'),
       screening: tMeta('serviceScreening'),
       delegations: tMeta('serviceDelegations'),
       scholarships: tMeta('serviceScholarships'),
@@ -129,7 +129,6 @@ export default async function RootLayout(props: {
               {props.children}
             </div>
             <Footer />
-            <WinterSnowfall />
           </NextIntlClientProvider>
         </PostHogProvider>
       </body>

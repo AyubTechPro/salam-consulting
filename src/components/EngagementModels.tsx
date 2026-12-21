@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, FileText } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 
-const MODEL_KEYS = ['mou', 'pipeline', 'delegations', 'mobility'] as const;
+const MODEL_KEYS = ['agreement', 'pipeline', 'delegations', 'mobility'] as const;
 
 export default function EngagementModels() {
   const t = useTranslations('EngagementModels');
@@ -12,7 +12,7 @@ export default function EngagementModels() {
   return (
     <section
       id="engagement-models"
-      className="py-16 md:py-24 bg-white border-b border-[#E5E5E0]"
+      className="py-16 md:py-24 bg-[#FBFBF9] border-b border-[#E5E5E0]"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -45,15 +45,18 @@ export default function EngagementModels() {
             </div>
           </div>
 
-          {/* Right 60% Hairline-Ruled Architectural Rows (Zero Card Grid Monotony) */}
+          {/* Right 60% Hairline-Ruled Architectural Rows */}
           <div className="lg:col-span-7 min-w-0">
             <div className="border-t border-[#E5E5E0] divide-y divide-[#E5E5E0]">
-              {MODEL_KEYS.map((key) => (
+              {MODEL_KEYS.map((key, index) => (
                 <div
                   key={key}
                   className="py-7 sm:py-8 first:pt-6 last:pb-2 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline"
                 >
                   <div className="sm:col-span-4 min-w-0">
+                    <span className="block font-mono text-xs font-semibold text-[#0B489A] tabular-nums mb-1">
+                      0{index + 1}
+                    </span>
                     <p className="text-xs font-medium text-[#6B7280]">
                       {t(`items.${key}.scope`)}
                     </p>

@@ -7,8 +7,8 @@ import { Link } from '@/i18n/routing';
 const SERVICE_STAGES = [
   'consultation',
   'selection',
-  'admission',
   'documentation',
+  'admission',
   'scholarship',
   'visa',
   'predeparture',
@@ -39,24 +39,24 @@ export default function Services() {
 
             <div className="mt-7 flex flex-col gap-3">
               <Link
-                href="/partners-brief"
+                href="/contact"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B489A] hover:text-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] rounded w-fit"
               >
-                <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{t('factSheetCta')}</span>
+                <span>{t('startCta')}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
-                href="/contact"
+                href="/partners-brief"
                 className="inline-flex items-center gap-2 text-sm font-medium text-[#4B5563] hover:text-[#111827] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] rounded w-fit"
               >
-                <span>{t('startCta')}</span>
+                <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{t('factSheetCta')}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          {/* Right 60% Hairline-Ruled Workflow Ledger */}
+          {/* Right 60% Hairline-Ruled 7-Stage Student Advisory Roadmap */}
           <div className="lg:col-span-7 min-w-0">
             <ol className="border-t border-[#E5E5E0] divide-y divide-[#E5E5E0]">
               {SERVICE_STAGES.map((stage, index) => {

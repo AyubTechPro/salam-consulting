@@ -1,8 +1,28 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyAdminRequest } from '@/lib/auth';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { isSafeHttpUrl } from '@/lib/url';
+
+const REVALIDATE_PATHS = [
+  '/en',
+  '/ru',
+  '/tg',
+  '/en/study-abroad',
+  '/ru/study-abroad',
+  '/tg/study-abroad',
+] as const;
+
+function revalidatePublicCmsPaths() {
+  for (const path of REVALIDATE_PATHS) {
+    try {
+      revalidatePath(path);
+    } catch {
+      // Ignore outside Next.js request context (e.g. unit tests)
+    }
+  }
+}
 
 const createPartnerSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(120),
@@ -113,6 +133,7 @@ export async function POST(req: Request) {
       );
     }
 
+    revalidatePublicCmsPaths();
     return NextResponse.json({ success: true, partner: data });
   } catch (error) {
     console.error('Partner POST error:', error);
@@ -169,6 +190,7 @@ export async function DELETE(req: Request) {
       );
     }
 
+    revalidatePublicCmsPaths();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Partner DELETE error:', error);

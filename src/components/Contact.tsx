@@ -259,7 +259,7 @@ export default function Contact() {
                 </button>
 
                 <p className="pt-4 border-t border-[#ECECE7] text-xs text-[#6B7280] leading-relaxed">
-                  {t('studentPortalNote')}
+                  {t('advisoryNote')}
                 </p>
               </form>
             )}

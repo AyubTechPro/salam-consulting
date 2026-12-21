@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname, useRouter, Link, routing } from '@/i18n/routing';
 import {
@@ -12,12 +12,6 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import Image from 'next/image';
-import {
-  EditorialSantaHat,
-  WinterBannerGarland,
-  WinterStarMark,
-  useIsWinterClient,
-} from '@/components/WinterOrnaments';
 
 const LANGUAGES = [
   { code: 'tg', short: 'TG', native: 'Тоҷикӣ' },
@@ -25,38 +19,17 @@ const LANGUAGES = [
   { code: 'en', short: 'EN', native: 'English' },
 ] as const;
 
-const WINTER_BANNER_STORAGE_KEY = 'salam:winter-2027-banner-dismissed';
-const EMPTY_SUBSCRIBE = () => () => {};
-
-function getBannerDismissedSnapshot(): boolean {
-  try {
-    return window.sessionStorage.getItem(WINTER_BANNER_STORAGE_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
 export default function Navbar() {
   const t = useTranslations('Navbar');
   const tCommon = useTranslations('Common');
   const tFooter = useTranslations('Footer');
-  const tWinter = useTranslations('Winter');
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
 
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [dismissedOverride, setDismissedOverride] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
-
-  const isWinter = useIsWinterClient();
-  const isBannerStoredDismissed = useSyncExternalStore(
-    EMPTY_SUBSCRIBE,
-    getBannerDismissedSnapshot,
-    () => false
-  );
-  const isBannerDismissed = dismissedOverride || isBannerStoredDismissed;
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
@@ -111,15 +84,6 @@ export default function Navbar() {
     }
   };
 
-  const dismissBanner = () => {
-    setDismissedOverride(true);
-    try {
-      window.sessionStorage.setItem(WINTER_BANNER_STORAGE_KEY, 'true');
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
   const navLinks = [
     { name: t('home'), href: '/' as const, isActive: pathname === '/' },
     {
@@ -134,67 +98,27 @@ export default function Navbar() {
     },
   ];
 
-  const showWinterBanner = isWinter && !isBannerDismissed;
-
   return (
     <>
       <header className="sticky top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0] print:hidden">
-        {showWinterBanner ? (
-          <div className="relative overflow-hidden bg-[#0A192F] text-white">
-            <WinterBannerGarland />
-            <div className="relative z-10 max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[40px] py-1.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0 text-xs sm:text-[13px] leading-snug">
-                <WinterStarMark className="w-3.5 h-3.5 text-[#E5B95C] shrink-0" />
-                <p className="truncate text-white/92">
-                  <span className="font-semibold text-[#F3D999]">
-                    {tWinter('bannerGreeting')}
-                  </span>
-                  <span className="mx-2 text-[#E5B95C]/45" aria-hidden="true">
-                    |
-                  </span>
-                  <span>{tWinter('bannerMessage')}</span>
-                </p>
-                <Link
-                  href="/partners-brief"
-                  className="hidden sm:inline-flex items-center gap-1 shrink-0 font-semibold text-[#F3D999] hover:text-white underline underline-offset-4 decoration-[#E5B95C]/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
-                >
-                  <span>{tWinter('bannerCta')}</span>
-                </Link>
-              </div>
-
-              <button
-                type="button"
-                onClick={dismissBanner}
-                aria-label={tWinter('dismissBanner')}
-                className="shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-white/65 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        ) : null}
-
         <nav
           aria-label={tCommon('navLabel')}
           className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-3"
         >
-          {/* Left: Brand Logo (with tasteful Winter 2027 editorial Santa hat) */}
+          {/* Left: Clean Brand Logo */}
           <Link
             href="/"
             className="shrink-0 flex items-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 rounded-md"
             translate="no"
           >
-            <span className="relative inline-flex items-center">
-              {isWinter ? <EditorialSantaHat /> : null}
-              <Image
-                src="/logo/salamconsulting-logo-original.svg"
-                alt="Salam Consulting"
-                width={196}
-                height={48}
-                priority
-                className="h-7 sm:h-10 md:h-11 w-auto"
-              />
-            </span>
+            <Image
+              src="/logo/salamconsulting-logo-original.svg"
+              alt="Salam Consulting"
+              width={196}
+              height={48}
+              priority
+              className="h-7 sm:h-10 md:h-11 w-auto"
+            />
           </Link>
 
           {/* Center: Clean 3-Link Desktop Navigation */}
@@ -281,7 +205,7 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile Controls: Effortless 1-Tap TG/RU/EN Switcher + Drawer Toggle (>= 44x44px tap targets) */}
+          {/* Mobile Controls: 1-Tap TG/RU/EN Switcher + Drawer Toggle (>= 44x44px tap targets) */}
           <div className="flex md:hidden items-center gap-1.5 shrink-0">
             <div
               role="group"

@@ -17,6 +17,7 @@ import { POST as loginPost } from '@/app/api/auth/login/route';
 import {
   GET as leadsGet,
   PATCH as leadsPatch,
+  DELETE as leadsDelete,
 } from '@/app/api/admin/leads/route';
 import { POST as leadNotesPost } from '@/app/api/admin/leads/notes/route';
 import {
@@ -115,6 +116,16 @@ describe('P0-1 & P0-2: Admin Auth, JWT & Defense-in-Depth', () => {
               status: 'contacted',
             }),
           })
+        ),
+      () =>
+        leadsDelete(
+          new Request(
+            'http://localhost:3000/api/admin/leads?id=00000000-0000-4000-8000-000000000000',
+            {
+              method: 'DELETE',
+              headers: { cookie: cookieHeader },
+            }
+          )
         ),
       () =>
         leadNotesPost(
@@ -322,6 +333,8 @@ describe('P0-7: /api/contact Validation, XSS Escaping & Rate Limiting', () => {
     expect(userEmail.html).not.toContain('<script>');
     expect(userEmail.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(userEmail.html).toContain('Ба сомонаи мо гузаред');
+    expect(userEmail.html).not.toContain('Empowering global leaders');
+    expect(userEmail.html).not.toMatch(/\bMoU\b|\bMOU\b/);
 
     expect(escapeHtml(`<&>"'`)).toBe('&lt;&amp;&gt;&quot;&#39;');
     expect(escapeTelegramHtml('<b>hello & bye</b>')).toBe(
@@ -351,7 +364,7 @@ describe('P0-7: /api/contact Validation, XSS Escaping & Rate Limiting', () => {
     }
   });
 
-  it('returns strictly { success: true } without leaking Resend metadata and enforces 429 rate limit', async () => {
+  it('fails closed with 503 when neither Supabase nor Resend is configured (no silent 200) and enforces 429 rate limit', async () => {
     const ip = '203.0.113.99';
 
     for (let i = 0; i < 5; i++) {
@@ -370,9 +383,9 @@ describe('P0-7: /api/contact Validation, XSS Escaping & Rate Limiting', () => {
         }),
       });
       const res = await contactPost(req);
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(503);
       const body = (await res.json()) as Record<string, unknown>;
-      expect(body).toEqual({ success: true });
+      expect(typeof body.error).toBe('string');
       expect('adminResult' in body).toBe(false);
       expect('userResult' in body).toBe(false);
     }
@@ -392,6 +405,29 @@ describe('P0-7: /api/contact Validation, XSS Escaping & Rate Limiting', () => {
     const sixthRes = await contactPost(sixthReq);
     expect(sixthRes.status).toBe(429);
     expect(Number(sixthRes.headers.get('retry-after'))).toBeGreaterThan(0);
+  });
+
+  it('validates lead UUID on authenticated DELETE /api/admin/leads', async () => {
+    process.env.JWT_SECRET = TEST_JWT_SECRET;
+    const token = await signAdminToken();
+
+    const badReq = new Request(
+      'http://localhost:3000/api/admin/leads?id=not-a-uuid',
+      {
+        method: 'DELETE',
+        headers: { cookie: `${ADMIN_COOKIE_NAME}=${token}` },
+      }
+    );
+    expect((await leadsDelete(badReq)).status).toBe(400);
+
+    const noDbReq = new Request(
+      'http://localhost:3000/api/admin/leads?id=00000000-0000-4000-8000-000000000000',
+      {
+        method: 'DELETE',
+        headers: { cookie: `${ADMIN_COOKIE_NAME}=${token}` },
+      }
+    );
+    expect((await leadsDelete(noDbReq)).status).toBe(503);
   });
 
   it('identifies institutional VIP emails accurately without false-positive substring bugs', () => {
@@ -436,6 +472,23 @@ describe('Static Security Invariants (Repo-wide)', () => {
       if (/FOR\s+(ALL|INSERT|UPDATE|DELETE)\b/i.test(stmt)) {
         expect(stmt).toMatch(/\bTO\s+service_role\b/i);
       }
+    }
+  });
+
+  it('contains zero human-facing MoU/MOU jargon in messages/{en,ru,tg}.json and public/llms.txt', () => {
+    for (const relPath of [
+      'messages/en.json',
+      'messages/ru.json',
+      'messages/tg.json',
+      'public/llms.txt',
+    ]) {
+      const content = fs.readFileSync(
+        path.resolve(process.cwd(), relPath),
+        'utf8'
+      );
+      expect(content, `${relPath} contains forbidden MoU/MOU copy`).not.toMatch(
+        /\bMoU\b|\bMOU\b/
+      );
     }
   });
 

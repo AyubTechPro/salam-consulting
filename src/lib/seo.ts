@@ -56,7 +56,7 @@ export function buildLocalizedMetadata(params: {
           url: '/logo/salamconsulting-logo-original.png',
           width: 800,
           height: 200,
-          alt: 'Salam Consulting — B2B International University Partnerships',
+          alt: 'Salam Consulting — International University Partnerships & Study Abroad Advisory',
         },
       ],
       locale: ogLocale,
@@ -87,7 +87,7 @@ export interface SiteKnowledgeGraphInput {
   locale: string;
   orgDescription: string;
   services: {
-    mou: string;
+    partnerships: string;
     screening: string;
     delegations: string;
     scholarships: string;
@@ -127,17 +127,17 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
         ],
         knowsAbout: [
           'International University Partnerships',
-          'University Memorandum of Understanding (MoU) Execution',
-          'Central Asian Student Recruitment',
-          'Applicant Transcript and Visa Compliance Verification',
+          'Institutional University Cooperation Agreements',
+          'Study Abroad Advisory in Tajikistan',
+          'Applicant Document and Visa Readiness Review',
           'Higher Education Delegation Hosting in Dushanbe',
         ],
         contactPoint: {
           '@type': 'ContactPoint',
           telephone: '+992940076006',
-          contactType: 'institutional partnerships and admissions',
+          contactType: 'institutional partnerships and student advising',
           email: 'info@salamconsultingedu.com',
-          areaServed: ['TJ', 'UZ', 'KZ', 'KG'],
+          areaServed: 'TJ',
           availableLanguage: ['English', 'Russian', 'Tajik'],
         },
         sameAs: [
@@ -147,12 +147,12 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
         ],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
-          name: 'B2B International University Partnership Services',
+          name: 'International University Partnerships and Study Abroad Services',
           itemListElement: [
             {
               '@type': 'Service',
-              '@id': `${SITE_URL}/#service-mou`,
-              name: services.mou,
+              '@id': `${SITE_URL}/#service-partnerships`,
+              name: services.partnerships,
               provider: { '@id': ORG_ID },
               areaServed: 'TJ',
             },
@@ -205,7 +205,7 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
   };
 }
 
-export const FAQ_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'] as const;
+export const FAQ_KEYS = ['q1', 'q2', 'q3', 'q4'] as const;
 export type FaqKey = (typeof FAQ_KEYS)[number];
 
 export interface FaqJsonLdItem {

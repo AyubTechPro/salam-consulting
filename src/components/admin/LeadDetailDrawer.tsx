@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Compass as PathfinderIcon,
   Pencil,
+  Trash2,
 } from 'lucide-react';
 import {
   PIPELINE_STAGES,
@@ -32,9 +33,11 @@ interface LeadDetailDrawerProps {
   updatingStatusId: string | null;
   isUpdatingName: boolean;
   isSubmittingNote: boolean;
+  isDeletingLead: boolean;
   onUpdateStatus: (id: string, nextStatus: string) => Promise<boolean>;
   onUpdateName: (id: string, nextName: string) => Promise<boolean>;
   onAddNote: (id: string, text: string) => Promise<boolean>;
+  onDeleteLead: (id: string) => Promise<boolean>;
 }
 
 export default function LeadDetailDrawer({
@@ -43,9 +46,11 @@ export default function LeadDetailDrawer({
   updatingStatusId,
   isUpdatingName,
   isSubmittingNote,
+  isDeletingLead,
   onUpdateStatus,
   onUpdateName,
   onAddNote,
+  onDeleteLead,
 }: LeadDetailDrawerProps) {
   const t = useTranslations('Admin.kanban');
   const tLeads = useTranslations('Admin.leads');
@@ -55,6 +60,7 @@ export default function LeadDetailDrawer({
   const [nameDraft, setNameDraft] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [confirmDeleteLeadId, setConfirmDeleteLeadId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!lead) return;
@@ -519,6 +525,53 @@ export default function LeadDetailDrawer({
                 </button>
               </div>
             </form>
+          </div>
+
+          {/* Safe Inline-Confirm Delete Lead */}
+          <div className="bg-white rounded-[10px] border border-[#E5E5E0] p-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-[#6B7280]">
+              {confirmDeleteLeadId === lead.id
+                ? tLeads('confirmDeleteLead')
+                : tLeads('deleteLeadHint')}
+            </span>
+
+            {confirmDeleteLeadId === lead.id ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isDeletingLead}
+                  onClick={() => setConfirmDeleteLeadId(null)}
+                  className="px-3 py-1.5 rounded-[6px] text-xs font-semibold text-[#4B5563] hover:bg-[#F4F4F1] transition-colors"
+                >
+                  {tLeads('cancelDelete')}
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeletingLead}
+                  onClick={async () => {
+                    const ok = await onDeleteLead(lead.id);
+                    if (ok) {
+                      setConfirmDeleteLeadId(null);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold disabled:opacity-50 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {isDeletingLead ? tLeads('deletingLead') : tLeads('confirmDeleteAction')}
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteLeadId(lead.id)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]"
+              >
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{tLeads('deleteLead')}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

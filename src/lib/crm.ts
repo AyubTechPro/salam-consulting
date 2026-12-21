@@ -93,7 +93,17 @@ export function isB2BOrVipLead(
 ): boolean {
   if (isVipEmail(lead.email)) return true;
   const subj = (lead.subject || '').toLowerCase();
-  return subj.includes('b2b') || subj.includes('mou');
+  return (
+    subj.includes('b2b') ||
+    subj.includes('partnership') ||
+    subj.includes('agreement') ||
+    subj.includes('delegation') ||
+    subj.includes('university') ||
+    subj.includes('партнер') ||
+    subj.includes('партнёр') ||
+    subj.includes('шарик') ||
+    subj.includes('донишгоҳ')
+  );
 }
 
 export interface ParsedPathfinderBrief {
@@ -158,6 +168,56 @@ export function parsePathfinderLead(
     contactHandle,
     clientNote: noteLines.join('\n').trim() || undefined,
   };
+}
+
+/**
+ * Neutralizes spreadsheet formula injection (CSV / Excel) and applies RFC 4180 quoting.
+ */
+export function escapeCsvCell(value: string | null | undefined): string {
+  const raw = String(value ?? '');
+  const trimmedStart = raw.replace(/^[\r\n]+/, '');
+  const neutralized = /^[=+\-@\t\r]/.test(trimmedStart) ? `'${raw}` : raw;
+  const escaped = neutralized.replace(/"/g, '""');
+  return `"${escaped}"`;
+}
+
+export function buildLeadsCsv(leads: Lead[]): string {
+  const headers = [
+    'ID',
+    'Name',
+    'Email',
+    'Segment',
+    'Status',
+    'Subject',
+    'Message',
+    'Country',
+    'City',
+    'Device',
+    'Referrer',
+    'Created At',
+  ];
+
+  const rows = leads.map((lead) =>
+    [
+      lead.id,
+      lead.name,
+      lead.email,
+      isB2BOrVipLead(lead) ? 'VIP / B2B' : 'Student / General',
+      lead.status,
+      lead.subject ?? '',
+      lead.message,
+      lead.country ?? '',
+      lead.city ?? '',
+      lead.device_type ?? '',
+      lead.referrer ?? '',
+      lead.created_at,
+    ]
+      .map(escapeCsvCell)
+      .join(',')
+  );
+
+  // Prefix UTF-8 BOM so Excel renders Tajik & Russian Cyrillic cleanly
+  return `\uFEFF${[headers.map(escapeCsvCell).join(','), ...rows].join('\r\n')}`;
 }
 
 export function formatRelativeTime(

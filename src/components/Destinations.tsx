@@ -38,6 +38,18 @@ export type DynamicDestination = {
   image_url?: string | null;
 };
 
+interface ResolvedDestinationCard {
+  id: string;
+  factKey: DestinationFactKey;
+  name: string;
+  description: string;
+  image: string;
+}
+
+function normalizeName(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
 function matchDestinationFactKey(idOrName: string): DestinationFactKey {
   const value = idOrName.toLowerCase();
   if (value.includes('korea') || value.includes('коре')) return 'korea';
@@ -77,27 +89,47 @@ export default function Destinations({
 }) {
   const t = useTranslations('Destinations');
 
-  const items =
-    destinations.length > 0
-      ? destinations.map((dest) => {
-          const factKey = matchDestinationFactKey(`${dest.id} ${dest.name}`);
-          return {
-            id: dest.id,
-            factKey,
-            param: factKey !== 'default' ? factKey : dest.name,
-            name: dest.name,
-            description: dest.description || '',
-            image: resolveAssetUrl(dest.image_url, DEFAULT_FALLBACK_IMAGE),
-          };
-        })
-      : FALLBACK_DESTINATIONS.map((dest) => ({
-          id: dest.id,
-          factKey: dest.id as DestinationFactKey,
-          param: dest.id,
-          name: t(dest.id),
-          description: t(`${dest.id}Desc`),
-          image: dest.image,
-        }));
+  // Merge custom Supabase CMS destinations with the 6 built-in localized corridors
+  // (deduplicating by normalized name / corridor key) so publishing 1 custom entry
+  // never wipes out the 6 built-in study destinations.
+  const seenNames = new Set<string>();
+  const seenFactKeys = new Set<DestinationFactKey>();
+  const items: ResolvedDestinationCard[] = [];
+
+  for (const dest of destinations) {
+    const normalized = normalizeName(dest.name);
+    if (!normalized || seenNames.has(normalized)) continue;
+    seenNames.add(normalized);
+
+    const factKey = matchDestinationFactKey(`${dest.id} ${dest.name}`);
+    if (factKey !== 'default') {
+      seenFactKeys.add(factKey);
+    }
+
+    items.push({
+      id: dest.id,
+      factKey,
+      name: dest.name,
+      description: dest.description || '',
+      image: resolveAssetUrl(dest.image_url, DEFAULT_FALLBACK_IMAGE),
+    });
+  }
+
+  for (const dest of FALLBACK_DESTINATIONS) {
+    const localizedName = t(dest.id);
+    const normalized = normalizeName(localizedName);
+    if (seenNames.has(normalized) || seenFactKeys.has(dest.id)) continue;
+    seenNames.add(normalized);
+    seenFactKeys.add(dest.id);
+
+    items.push({
+      id: dest.id,
+      factKey: dest.id,
+      name: localizedName,
+      description: t(`${dest.id}Desc`),
+      image: dest.image,
+    });
+  }
 
   return (
     <section
@@ -204,10 +236,10 @@ export default function Destinations({
 
                   <div className="mt-auto pt-4 border-t border-[#ECECE7]">
                     <Link
-                      href={`/?destination=${encodeURIComponent(dest.param)}#pathfinder`}
+                      href="/contact"
                       className="inline-flex w-full items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-[#FBFBF9] border border-[#E5E5E0] text-sm font-semibold text-[#111827] hover:bg-[#0B489A] hover:text-white hover:border-[#0B489A] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
                     >
-                      <span>{t('planWithPathfinder')}</span>
+                      <span>{t('inquireDestination')}</span>
                       <ArrowRight
                         className="w-4 h-4 shrink-0"
                         aria-hidden="true"

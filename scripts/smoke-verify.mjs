@@ -44,6 +44,10 @@ async function run() {
     env: {
       ...process.env,
       NODE_ENV: 'production',
+      NEXT_PUBLIC_SUPABASE_URL: '',
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: '',
+      SUPABASE_SERVICE_ROLE_KEY: '',
+      RESEND_API_KEY: '',
       JWT_SECRET:
         process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32
           ? process.env.JWT_SECRET
@@ -62,7 +66,7 @@ async function run() {
   try {
     await waitForServer(baseUrl);
 
-    // 1. Public pages, SEO/GEO endpoints & security headers
+    // 1. Public pages, SEO/GEO endpoints, zero-MoU check & security headers
     const publicRoutes = [
       '/en',
       '/ru',
@@ -82,6 +86,22 @@ async function run() {
       '/llms.txt',
     ];
 
+    const noMouRoutes = new Set([
+      '/en',
+      '/ru',
+      '/tg',
+      '/en/study-abroad',
+      '/ru/study-abroad',
+      '/tg/study-abroad',
+      '/en/partners-brief',
+      '/ru/partners-brief',
+      '/tg/partners-brief',
+      '/en/contact',
+      '/ru/contact',
+      '/tg/contact',
+      '/llms.txt',
+    ]);
+
     for (const route of publicRoutes) {
       const res = await fetch(`${baseUrl}${route}`, { redirect: 'manual' });
       assert(
@@ -89,29 +109,32 @@ async function run() {
         `Expected HTTP 200 on ${route}, got ${res.status}`
       );
 
-      if (route === '/en' || route === '/ru' || route === '/tg') {
-        const html = await res.text();
+      const text = await res.text();
+
+      if (noMouRoutes.has(route)) {
         assert(
-          html.includes('EducationalOrganization') &&
-            html.includes('ProfessionalService'),
+          !/\bMoU\b|\bMOU\b/.test(text),
+          `Found forbidden MoU/MOU jargon on ${route}`
+        );
+      }
+
+      if (route === '/en' || route === '/ru' || route === '/tg') {
+        assert(
+          text.includes('EducationalOrganization') &&
+            text.includes('ProfessionalService'),
           `Missing connected Organization/ProfessionalService JSON-LD on ${route}`
         );
         assert(
-          html.includes('FAQPage'),
+          text.includes('FAQPage'),
           `Missing FAQPage JSON-LD on ${route}`
         );
         assert(
-          html.includes('hrefLang="tg"') || html.includes('hreflang="tg"'),
+          text.includes('hrefLang="tg"') || text.includes('hreflang="tg"'),
           `Missing Tajik hreflang alternate on ${route}`
-        );
-        assert(
-          html.includes('id="pathfinder"'),
-          `Missing Interactive Partnership Brief section on ${route}`
         );
       }
 
       if (route === '/robots.txt') {
-        const robotsText = await res.text();
         for (const bot of [
           'OAI-SearchBot',
           'GPTBot',
@@ -121,22 +144,21 @@ async function run() {
           'Google-Extended',
         ]) {
           assert(
-            robotsText.includes(bot),
+            text.includes(bot),
             `Missing AI crawler rule for ${bot} in /robots.txt`
           );
         }
         assert(
-          robotsText.includes('/admin') && robotsText.includes('/api/'),
+          text.includes('/admin') && text.includes('/api/'),
           'Missing /admin and /api/ disallow rules in /robots.txt'
         );
       }
 
       if (route === '/llms.txt') {
-        const llmsText = await res.text();
         assert(
-          llmsText.includes('Salam Consulting') &&
-            llmsText.includes('Abdurahmonbek Akhmedov') &&
-            llmsText.includes('/en/partners-brief'),
+          text.includes('Salam Consulting') &&
+            text.includes('Abdurahmonbek Akhmedov') &&
+            text.includes('/en/partners-brief'),
           'Missing canonical entity facts or /partners-brief URL in /llms.txt'
         );
       }
@@ -183,6 +205,7 @@ async function run() {
     const adminApiProbes = [
       { method: 'GET', path: '/api/admin/leads' },
       { method: 'PATCH', path: '/api/admin/leads', body: { id: '00000000-0000-4000-8000-000000000000', status: 'contacted' } },
+      { method: 'DELETE', path: '/api/admin/leads?id=00000000-0000-4000-8000-000000000000' },
       { method: 'POST', path: '/api/admin/leads/notes', body: { id: '00000000-0000-4000-8000-000000000000', text: 'test' } },
       { method: 'GET', path: '/api/admin/content/destinations' },
       { method: 'GET', path: '/api/admin/content/partners' },
@@ -236,8 +259,8 @@ async function run() {
       `Expected 400 on malformed POST /api/contact, got ${malformedContactRes.status}`
     );
 
-    // 6. Valid contact submission with XSS characters returns strictly { success: true }
-    const xssContactRes = await fetch(`${baseUrl}/api/contact`, {
+    // 6. Valid contact submission without Supabase or Resend MUST fail honestly with 503 (no silent 200)
+    const noBackendContactRes = await fetch(`${baseUrl}/api/contact`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -252,17 +275,17 @@ async function run() {
       }),
     });
     assert(
-      xssContactRes.status === 200,
-      `Expected 200 on sanitized POST /api/contact, got ${xssContactRes.status}`
+      noBackendContactRes.status === 503,
+      `Expected 503 on POST /api/contact without Supabase/Resend, got ${noBackendContactRes.status}`
     );
-    const xssBody = await xssContactRes.json();
+    const noBackendBody = await noBackendContactRes.json();
     assert(
-      Object.keys(xssBody).length === 1 && xssBody.success === true,
-      `POST /api/contact leaked extra fields: ${JSON.stringify(xssBody)}`
+      typeof noBackendBody.error === 'string' && !('adminResult' in noBackendBody),
+      `Unexpected POST /api/contact error shape: ${JSON.stringify(noBackendBody)}`
     );
 
     console.log(
-      '[smoke-verify] OK: Live production server passed all route, security header, auth fail-closed, and contact validation checks.'
+      '[smoke-verify] OK: Live production server passed all route, zero-MoU, security header, auth fail-closed, and honest contact validation checks.'
     );
   } catch (error) {
     if (stderrLog.trim()) {
