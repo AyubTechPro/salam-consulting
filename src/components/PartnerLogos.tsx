@@ -80,7 +80,7 @@ export default function PartnerLogos({
   return (
     <section
       id="partners"
-      className="py-16 md:py-24 bg-[#FBFBF9] border-b border-[#E5E5E0]"
+      className="py-16 md:py-24 bg-white border-b border-[#E5E5E0]"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-10 md:mb-12">

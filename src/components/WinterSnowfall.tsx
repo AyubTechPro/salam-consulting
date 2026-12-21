@@ -160,7 +160,7 @@ export default function WinterSnowfall() {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="fixed inset-0 pointer-events-none z-40"
+          className="fixed inset-0 pointer-events-none z-40 print:hidden"
         />
       ) : null}
 
@@ -170,7 +170,7 @@ export default function WinterSnowfall() {
         aria-pressed={snowEnabled}
         aria-label={snowEnabled ? t('snowPause') : t('snowResume')}
         title={snowEnabled ? t('snowPause') : t('snowResume')}
-        className={`fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full border flex items-center justify-center transition-colors shadow-[0_6px_20px_-4px_rgba(10,25,47,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 ${
+        className={`fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full border flex items-center justify-center transition-colors shadow-[0_6px_20px_-4px_rgba(10,25,47,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 print:hidden ${
           snowEnabled
             ? 'bg-white/95 border-[#C7DDF8] text-[#0B489A] hover:bg-[#EEF4FC]'
             : 'bg-white/90 border-[#E5E5E0] text-[#6B7280] hover:text-[#111827] hover:border-[#CFCFC7]'

@@ -13,7 +13,10 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WinterSnowfall from '@/components/WinterSnowfall';
 import { PostHogProvider, PostHogPageview } from '@/lib/posthog';
-import { buildLocalizedMetadata, SITE_URL } from '@/lib/seo';
+import {
+  buildLocalizedMetadata,
+  buildSiteKnowledgeGraph,
+} from '@/lib/seo';
 import '../globals.css';
 
 const sourceSerif = Source_Serif_4({
@@ -60,14 +63,14 @@ export async function generateMetadata({
       description: t('description'),
     }),
     keywords: [
-      'study abroad Tajikistan',
-      'education consulting Dushanbe',
+      'international university partnerships Tajikistan',
+      'B2B university recruitment Central Asia',
+      'university MoU Dushanbe',
       'Salam Consulting',
-      'B2B university partnerships Central Asia',
-      'scholarships South Korea Turkiye Malaysia China',
-      'таҳсил дар хориҷа',
-      'донишгоҳҳои хориҷӣ',
-      'обучение за рубежом Таджикистан',
+      'Abdurahmonbek Akhmedov',
+      'higher education partnerships South Korea Turkiye Malaysia China',
+      'шарикии донишгоҳӣ Тоҷикистон',
+      'партнерства с университетами Таджикистан',
     ],
   };
 }
@@ -89,41 +92,16 @@ export default async function RootLayout(props: {
     getTranslations({ locale, namespace: 'Common' }),
   ]);
 
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'EducationalOrganization',
-    name: 'Salam Consulting',
-    url: `${SITE_URL}/${locale}`,
-    inLanguage: locale,
-    logo: `${SITE_URL}/logo/salamconsulting-logo-original.svg`,
-    image: `${SITE_URL}/logo/salamconsulting-logo-original.png`,
-    foundingDate: '2024-02',
-    founder: {
-      '@type': 'Person',
-      name: 'Abdurahmonbek Akhmedov',
+  const schema = buildSiteKnowledgeGraph({
+    locale,
+    orgDescription: tMeta('orgDescription'),
+    services: {
+      mou: tMeta('serviceMou'),
+      screening: tMeta('serviceScreening'),
+      delegations: tMeta('serviceDelegations'),
+      scholarships: tMeta('serviceScholarships'),
     },
-    description: tMeta('orgDescription'),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Rudaki Avenue 53',
-      addressLocality: 'Dushanbe',
-      postalCode: '734001',
-      addressCountry: 'TJ',
-    },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: '+992940076006',
-      contactType: 'admissions and partnerships',
-      email: 'info@salamconsultingedu.com',
-      areaServed: ['TJ', 'UZ', 'KZ', 'KG', 'RU'],
-      availableLanguage: ['English', 'Russian', 'Tajik'],
-    },
-    sameAs: [
-      'https://www.instagram.com/salamconsultingedu',
-      'https://t.me/salamconsultingedu',
-      'https://www.linkedin.com/company/salamconsulting/',
-    ],
-  };
+  });
 
   return (
     <html

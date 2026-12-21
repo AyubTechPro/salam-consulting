@@ -1,19 +1,18 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 
 export default function Cta() {
-  const tHero = useTranslations('Hero');
   const tCta = useTranslations('Cta');
 
   return (
-    <section className="py-16 md:py-24 bg-[#0A192F] text-white">
+    <section className="py-16 md:py-24 bg-[#0A192F] text-white print:hidden">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8 min-w-0">
-            <h2 className="font-editorial text-[2rem] sm:text-[2.5rem] lg:text-[3rem] font-semibold leading-[1.14] tracking-[-0.02em] text-white text-balance">
+            <h2 className="font-editorial text-[2rem] sm:text-[2.5rem] lg:text-[2.85rem] font-semibold leading-[1.14] tracking-[-0.02em] text-white text-balance">
               {tCta('title')}
             </h2>
             <p className="mt-4 text-base sm:text-lg text-[#CBD5E1] leading-relaxed max-w-[58ch]">
@@ -26,15 +25,16 @@ export default function Cta() {
               href="/contact"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-white text-[#0A192F] text-[15px] font-semibold hover:bg-[#EEF4FC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F]"
             >
-              <span>{tHero('primaryBtn')}</span>
+              <span>{tCta('primaryBtn')}</span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </Link>
 
             <Link
-              href="/study-abroad"
-              className="inline-flex items-center justify-center px-6 py-3.5 rounded-lg border border-white/25 text-white text-[15px] font-semibold hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F]"
+              href="/partners-brief"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-white/25 text-white text-[15px] font-semibold hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F]"
             >
-              {tHero('secondaryBtn')}
+              <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{tCta('secondaryBtn')}</span>
             </Link>
           </div>
         </div>

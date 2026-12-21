@@ -3,15 +3,25 @@ import { routing } from '@/i18n/routing';
 
 export const SITE_URL = 'https://www.salamconsultingedu.com';
 
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const FOUNDER_ID = `${SITE_URL}/#founder`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
 const OG_LOCALE_MAP: Record<string, string> = {
   en: 'en_US',
   ru: 'ru_RU',
   tg: 'tg_TJ',
 };
 
+export type PublicRoutePath =
+  | ''
+  | '/study-abroad'
+  | '/contact'
+  | '/partners-brief';
+
 export function buildLocalizedMetadata(params: {
   locale: string;
-  routePath: '' | '/study-abroad' | '/contact';
+  routePath: PublicRoutePath;
   title: string;
   description: string;
 }): Metadata {
@@ -46,7 +56,7 @@ export function buildLocalizedMetadata(params: {
           url: '/logo/salamconsulting-logo-original.png',
           width: 800,
           height: 200,
-          alt: 'Salam Consulting — International Education Advisory',
+          alt: 'Salam Consulting — B2B International University Partnerships',
         },
       ],
       locale: ogLocale,
@@ -70,5 +80,155 @@ export function buildLocalizedMetadata(params: {
         'max-snippet': -1,
       },
     },
+  };
+}
+
+export interface SiteKnowledgeGraphInput {
+  locale: string;
+  orgDescription: string;
+  services: {
+    mou: string;
+    screening: string;
+    delegations: string;
+    scholarships: string;
+  };
+}
+
+export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
+  const { locale, orgDescription, services } = input;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['EducationalOrganization', 'ProfessionalService'],
+        '@id': ORG_ID,
+        name: 'Salam Consulting',
+        url: SITE_URL,
+        inLanguage: locale,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/logo/salamconsulting-logo-original.svg`,
+        },
+        image: `${SITE_URL}/logo/salamconsulting-logo-original.png`,
+        foundingDate: '2024-02',
+        founder: { '@id': FOUNDER_ID },
+        description: orgDescription,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Rudaki Avenue 53',
+          addressLocality: 'Dushanbe',
+          postalCode: '734001',
+          addressCountry: 'TJ',
+        },
+        areaServed: [
+          { '@type': 'Country', name: 'Tajikistan' },
+          { '@type': 'Place', name: 'Central Asia' },
+        ],
+        knowsAbout: [
+          'International University Partnerships',
+          'University Memorandum of Understanding (MoU) Execution',
+          'Central Asian Student Recruitment',
+          'Applicant Transcript and Visa Compliance Verification',
+          'Higher Education Delegation Hosting in Dushanbe',
+        ],
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: '+992940076006',
+          contactType: 'institutional partnerships and admissions',
+          email: 'info@salamconsultingedu.com',
+          areaServed: ['TJ', 'UZ', 'KZ', 'KG'],
+          availableLanguage: ['English', 'Russian', 'Tajik'],
+        },
+        sameAs: [
+          'https://www.instagram.com/salamconsultingedu',
+          'https://t.me/salamconsultingedu',
+          'https://www.linkedin.com/company/salamconsulting/',
+        ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'B2B International University Partnership Services',
+          itemListElement: [
+            {
+              '@type': 'Service',
+              '@id': `${SITE_URL}/#service-mou`,
+              name: services.mou,
+              provider: { '@id': ORG_ID },
+              areaServed: 'TJ',
+            },
+            {
+              '@type': 'Service',
+              '@id': `${SITE_URL}/#service-screening`,
+              name: services.screening,
+              provider: { '@id': ORG_ID },
+              areaServed: 'TJ',
+            },
+            {
+              '@type': 'Service',
+              '@id': `${SITE_URL}/#service-delegations`,
+              name: services.delegations,
+              provider: { '@id': ORG_ID },
+              areaServed: 'TJ',
+            },
+            {
+              '@type': 'Service',
+              '@id': `${SITE_URL}/#service-scholarships`,
+              name: services.scholarships,
+              provider: { '@id': ORG_ID },
+              areaServed: 'TJ',
+            },
+          ],
+        },
+      },
+      {
+        '@type': 'Person',
+        '@id': FOUNDER_ID,
+        name: 'Abdurahmonbek Akhmedov',
+        jobTitle: 'Founder and Managing Director',
+        worksFor: { '@id': ORG_ID },
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Dushanbe',
+          addressCountry: 'TJ',
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: `${SITE_URL}/${locale}`,
+        name: 'Salam Consulting',
+        description: orgDescription,
+        publisher: { '@id': ORG_ID },
+        inLanguage: ['en', 'ru', 'tg'],
+      },
+    ],
+  };
+}
+
+export const FAQ_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'] as const;
+export type FaqKey = (typeof FAQ_KEYS)[number];
+
+export interface FaqJsonLdItem {
+  question: string;
+  answer: string;
+}
+
+export function buildFaqJsonLd(locale: string, items: FaqJsonLdItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE_URL}/${locale}#faq`,
+    url: `${SITE_URL}/${locale}#faq`,
+    inLanguage: locale,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': ORG_ID },
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
   };
 }

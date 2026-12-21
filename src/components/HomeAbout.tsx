@@ -1,74 +1,82 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { GraduationCap, Building2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 
 export default function HomeAbout() {
   const t = useTranslations('HomeAbout');
 
+  const ledgerRows = [
+    { label: t('milestones.hqLabel'), value: t('milestones.hqValue') },
+    { label: t('milestones.foundedLabel'), value: t('milestones.foundedValue') },
+    { label: t('milestones.knuLabel'), value: t('milestones.knuValue') },
+    { label: t('milestones.busanLabel'), value: t('milestones.busanValue') },
+    { label: t('milestones.scopeLabel'), value: t('milestones.scopeValue') },
+  ];
+
   return (
     <section
       id="about"
-      className="py-16 md:py-28 bg-white border-b border-[#E5E5E0]"
+      className="py-16 md:py-24 bg-[#FBFBF9] border-b border-[#E5E5E0]"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left: Institutional Origin Statement */}
+          {/* Left 60%: Managing Director Statement */}
           <div className="lg:col-span-7 min-w-0">
-            <h2 className="font-editorial text-[1.75rem] sm:text-[2.15rem] lg:text-[2.5rem] font-semibold leading-[1.24] tracking-[-0.015em] text-[#111827] text-balance">
-              {t.rich('title', {
-                name: (chunks) => (
-                  <span className="text-[#0B489A]">{chunks}</span>
-                ),
-              })}
+            <h2 className="font-editorial text-[1.75rem] sm:text-[2.15rem] lg:text-[2.45rem] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111827] text-balance">
+              {t('title')}
             </h2>
 
-            <p className="mt-6 text-base sm:text-lg text-[#4B5563] leading-[1.65] max-w-[60ch]">
-              {t('description')}
-            </p>
-
-            <div className="mt-8 pt-6 border-t border-[#E5E5E0] flex flex-wrap items-center justify-between gap-4 text-sm">
-              <div>
-                <p className="font-semibold text-[#111827]">
-                  {t('founderRole')}
+            <blockquote className="mt-8 pl-5 sm:pl-6 border-l-2 border-[#0B489A]">
+              <p className="text-[15.5px] sm:text-base text-[#374151] leading-[1.75] max-w-[62ch]">
+                “{t('quote')}”
+              </p>
+              <footer className="mt-5">
+                <p className="text-sm font-semibold text-[#111827]">
+                  {t('attributionName')}
                 </p>
-                <p className="text-[#6B7280] mt-0.5">{t('foundedMeta')}</p>
-              </div>
-              <span className="font-mono text-xs text-[#4B5563] bg-[#F4F4F1] border border-[#E5E5E0] px-3 py-1.5 rounded-md">
-                {t('locationMeta')}
-              </span>
+                <p className="text-xs text-[#4B5563] mt-0.5">
+                  {t('attributionRole')}
+                </p>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  {t('attributionLocation')}
+                </p>
+              </footer>
+            </blockquote>
+
+            <div className="mt-8">
+              <Link
+                href="/partners-brief"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B489A] hover:text-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] rounded"
+              >
+                <span>{t('factSheetCta')}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
             </div>
           </div>
 
-          {/* Right: Dual Institutional Mandate (Student vs. B2B University MoU) */}
-          <div className="lg:col-span-5 flex flex-col gap-5 min-w-0">
-            <div className="p-6 sm:p-7 rounded-2xl bg-[#FBFBF9] border border-[#E5E5E0]">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-9 h-9 rounded-lg bg-[#EEF4FC] text-[#0B489A] flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h3 className="text-lg font-semibold text-[#111827]">
-                  {t('studentMandateTitle')}
-                </h3>
-              </div>
-              <p className="text-[15px] text-[#4B5563] leading-relaxed">
-                {t('studentMandateDesc')}
-              </p>
-            </div>
+          {/* Right 40%: Hairline-Ruled Verified Entity Record */}
+          <div className="lg:col-span-5 min-w-0">
+            <h3 className="text-sm font-semibold text-[#111827] pb-4 border-b border-[#111827]">
+              {t('ledgerTitle')}
+            </h3>
 
-            <div className="p-6 sm:p-7 rounded-2xl bg-[#FEF8E7] border border-[#F3D999]">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-9 h-9 rounded-lg bg-white border border-[#F3D999] text-[#9A6700] flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h3 className="text-lg font-semibold text-[#111827]">
-                  {t('partnerMandateTitle')}
-                </h3>
-              </div>
-              <p className="text-[15px] text-[#4B5563] leading-relaxed">
-                {t('partnerMandateDesc')}
-              </p>
-            </div>
+            <dl className="divide-y divide-[#E5E5E0] border-b border-[#E5E5E0]">
+              {ledgerRows.map((row) => (
+                <div
+                  key={row.label}
+                  className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline"
+                >
+                  <dt className="sm:col-span-4 text-xs font-medium text-[#6B7280]">
+                    {row.label}
+                  </dt>
+                  <dd className="sm:col-span-8 text-sm font-medium text-[#111827] leading-snug">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>

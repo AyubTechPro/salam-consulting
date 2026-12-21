@@ -25,7 +25,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="bg-[#0A192F] border-t border-white/10 text-white">
+    <footer className="bg-[#0A192F] border-t border-white/10 text-white print:hidden">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
         {/* 4 Balanced Executive Columns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-10 pb-12 border-b border-white/10">
@@ -107,6 +107,14 @@ export default function Footer() {
                   className="text-[#CBD5E1] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
                 >
                   {tNav('destinations')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/partners-brief"
+                  className="text-[#CBD5E1] hover:text-[#F3D999] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
+                >
+                  {tFooter('factSheetLink')}
                 </Link>
               </li>
               <li>

@@ -1,0 +1,77 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { ArrowRight } from 'lucide-react';
+import { Link } from '@/i18n/routing';
+
+const COMPLIANCE_STAGES = [
+  'academic',
+  'language',
+  'financial',
+  'visa',
+] as const;
+
+export default function ComplianceStandards() {
+  const t = useTranslations('Compliance');
+
+  return (
+    <section
+      id="compliance"
+      className="py-16 md:py-24 bg-[#FBFBF9] border-b border-[#E5E5E0]"
+    >
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left 40% Editorial Brief */}
+          <div className="lg:col-span-5 min-w-0">
+            <h2 className="font-editorial text-[1.9rem] sm:text-[2.35rem] lg:text-[2.6rem] font-semibold leading-[1.14] tracking-[-0.02em] text-[#111827] text-balance">
+              {t('title')}
+            </h2>
+            <p className="mt-4 text-base text-[#4B5563] leading-[1.65] max-w-[46ch]">
+              {t('subtitle')}
+            </p>
+
+            <p className="mt-6 pl-4 border-l-2 border-[#0B489A] text-sm text-[#1F2937] leading-relaxed max-w-[44ch]">
+              {t('assuranceStatement')}
+            </p>
+
+            <div className="mt-7">
+              <Link
+                href="/partners-brief"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B489A] hover:text-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] rounded"
+              >
+                <span>{t('factSheetCta')}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Right 60% Hairline-Ruled Compliance Specification Ledger */}
+          <div className="lg:col-span-7 min-w-0">
+            <ol className="border-t border-[#E5E5E0] divide-y divide-[#E5E5E0]">
+              {COMPLIANCE_STAGES.map((stage) => (
+                <li
+                  key={stage}
+                  className="py-7 sm:py-8 first:pt-6 last:pb-2 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-6 items-baseline"
+                >
+                  <div className="sm:col-span-3 min-w-0">
+                    <span className="font-mono text-xs font-semibold text-[#0B489A] tabular-nums">
+                      {t(`items.${stage}.metric`)}
+                    </span>
+                  </div>
+                  <div className="sm:col-span-9 min-w-0">
+                    <h3 className="text-lg sm:text-[1.1875rem] font-semibold text-[#111827] tracking-[-0.01em] leading-snug">
+                      {t(`items.${stage}.title`)}
+                    </h3>
+                    <p className="mt-2 text-[15px] text-[#4B5563] leading-[1.65] max-w-[58ch]">
+                      {t(`items.${stage}.description`)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

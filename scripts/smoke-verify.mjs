@@ -62,7 +62,7 @@ async function run() {
   try {
     await waitForServer(baseUrl);
 
-    // 1. Public pages, SEO endpoints & security headers
+    // 1. Public pages, SEO/GEO endpoints & security headers
     const publicRoutes = [
       '/en',
       '/ru',
@@ -70,12 +70,16 @@ async function run() {
       '/en/study-abroad',
       '/ru/study-abroad',
       '/tg/study-abroad',
+      '/en/partners-brief',
+      '/ru/partners-brief',
+      '/tg/partners-brief',
       '/en/contact',
       '/ru/contact',
       '/tg/contact',
       '/en/admin/login',
       '/sitemap.xml',
       '/robots.txt',
+      '/llms.txt',
     ];
 
     for (const route of publicRoutes) {
@@ -88,8 +92,13 @@ async function run() {
       if (route === '/en' || route === '/ru' || route === '/tg') {
         const html = await res.text();
         assert(
-          html.includes('EducationalOrganization'),
-          `Missing EducationalOrganization JSON-LD on ${route}`
+          html.includes('EducationalOrganization') &&
+            html.includes('ProfessionalService'),
+          `Missing connected Organization/ProfessionalService JSON-LD on ${route}`
+        );
+        assert(
+          html.includes('FAQPage'),
+          `Missing FAQPage JSON-LD on ${route}`
         );
         assert(
           html.includes('hrefLang="tg"') || html.includes('hreflang="tg"'),
@@ -97,7 +106,38 @@ async function run() {
         );
         assert(
           html.includes('id="pathfinder"'),
-          `Missing Interactive Pathfinder section on ${route}`
+          `Missing Interactive Partnership Brief section on ${route}`
+        );
+      }
+
+      if (route === '/robots.txt') {
+        const robotsText = await res.text();
+        for (const bot of [
+          'OAI-SearchBot',
+          'GPTBot',
+          'ChatGPT-User',
+          'PerplexityBot',
+          'ClaudeBot',
+          'Google-Extended',
+        ]) {
+          assert(
+            robotsText.includes(bot),
+            `Missing AI crawler rule for ${bot} in /robots.txt`
+          );
+        }
+        assert(
+          robotsText.includes('/admin') && robotsText.includes('/api/'),
+          'Missing /admin and /api/ disallow rules in /robots.txt'
+        );
+      }
+
+      if (route === '/llms.txt') {
+        const llmsText = await res.text();
+        assert(
+          llmsText.includes('Salam Consulting') &&
+            llmsText.includes('Abdurahmonbek Akhmedov') &&
+            llmsText.includes('/en/partners-brief'),
+          'Missing canonical entity facts or /partners-brief URL in /llms.txt'
         );
       }
 

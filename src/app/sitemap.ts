@@ -2,7 +2,12 @@ import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/seo';
 
-const PUBLIC_ROUTES = ['', '/study-abroad', '/contact'] as const;
+const PUBLIC_ROUTES = [
+  '',
+  '/study-abroad',
+  '/partners-brief',
+  '/contact',
+] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
@@ -15,11 +20,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages[altLocale] = `${SITE_URL}/${altLocale}${route}`;
       }
 
+      const priority =
+        route === '' ? 1.0 : route === '/partners-brief' ? 0.9 : 0.85;
+
       entries.push({
         url: `${SITE_URL}/${locale}${route}`,
         lastModified,
         changeFrequency: route === '' ? 'weekly' : 'monthly',
-        priority: route === '' ? 1.0 : 0.85,
+        priority,
         alternates: {
           languages,
         },

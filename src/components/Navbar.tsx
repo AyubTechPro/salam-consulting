@@ -182,7 +182,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0]">
+      <header className="sticky top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0] print:hidden">
         {showWinterBanner ? (
           <div className="bg-[#0A192F] text-white border-b border-white/10">
             <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[38px] py-1.5 flex items-center justify-between gap-3">
@@ -201,7 +201,7 @@ export default function Navbar() {
                   <span>{tWinter('bannerMessage')}</span>
                 </p>
                 <Link
-                  href="/#pathfinder"
+                  href="/partners-brief"
                   className="hidden sm:inline-flex items-center gap-1 shrink-0 font-semibold text-[#F3D999] hover:text-white underline underline-offset-4 decoration-[#E5B95C]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
                 >
                   <span>{tWinter('bannerCta')}</span>

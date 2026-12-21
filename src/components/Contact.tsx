@@ -10,7 +10,9 @@ import {
   Clock,
   MessageCircle,
   ArrowUpRight,
+  FileText,
 } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 import { collectClientTelemetry } from '@/lib/telemetry';
 
 interface ContactFormData {
@@ -255,6 +257,10 @@ export default function Contact() {
                     </>
                   )}
                 </button>
+
+                <p className="pt-4 border-t border-[#ECECE7] text-xs text-[#6B7280] leading-relaxed">
+                  {t('studentPortalNote')}
+                </p>
               </form>
             )}
           </div>
@@ -262,6 +268,20 @@ export default function Contact() {
           {/* Office Details & Direct Channels */}
           <div className="lg:col-span-5 flex flex-col gap-5 min-w-0">
             <div className="bg-white border border-[#E5E5E0] rounded-2xl p-6 space-y-5">
+              <div className="pb-5 border-b border-[#E5E5E0] flex flex-col gap-2">
+                <p className="text-xs text-[#4B5563] leading-relaxed">
+                  {t('factSheetPrompt')}
+                </p>
+                <Link
+                  href="/partners-brief"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B489A] hover:text-[#083675] transition-colors w-fit"
+                >
+                  <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{t('factSheetLink')}</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+
               <div className="flex items-start gap-3.5">
                 <span className="w-10 h-10 rounded-lg bg-[#EEF4FC] text-[#0B489A] flex items-center justify-center shrink-0">
                   <MapPin className="w-5 h-5" aria-hidden="true" />

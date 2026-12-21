@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/routing';
-import { ArrowRight, Compass, MapPin } from 'lucide-react';
+import { ArrowRight, FileText, MapPin } from 'lucide-react';
 
 export default function Hero() {
   const t = useTranslations('Hero');
@@ -11,7 +11,7 @@ export default function Hero() {
   const facts = [
     { label: t('facts.foundedLabel'), value: t('facts.foundedValue') },
     { label: t('facts.corridorsLabel'), value: t('facts.corridorsValue') },
-    { label: t('facts.tracksLabel'), value: t('facts.tracksValue') },
+    { label: t('facts.mouLabel'), value: t('facts.mouValue') },
     { label: t('facts.languagesLabel'), value: t('facts.languagesValue') },
   ];
 
@@ -21,40 +21,40 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Editorial Lead Column */}
           <div className="lg:col-span-7 min-w-0">
-            <h1 className="font-editorial text-[2.35rem] sm:text-[3.15rem] lg:text-[4rem] font-semibold leading-[1.08] tracking-[-0.025em] text-[#111827] text-balance">
+            <h1 className="font-editorial text-[2.25rem] sm:text-[3rem] lg:text-[3.75rem] font-semibold leading-[1.08] tracking-[-0.025em] text-[#111827] text-balance">
               {t('title')}
             </h1>
 
-            <p className="mt-6 text-lg md:text-[1.1875rem] leading-[1.65] text-[#4B5563] max-w-[58ch]">
+            <p className="mt-6 text-lg md:text-[1.125rem] leading-[1.68] text-[#4B5563] max-w-[58ch]">
               {t('description')}
             </p>
 
             <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
               <a
                 href="#pathfinder"
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#0B489A] text-white text-[15px] font-semibold hover:bg-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0B489A] text-white text-[15px] font-semibold hover:bg-[#083675] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
               >
-                <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('pathfinderBtn')}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
 
               <Link
-                href="/study-abroad"
+                href="/partners-brief"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-[#CFCFC7] bg-white text-[#111827] text-[15px] font-semibold hover:bg-[#F4F4F1] hover:border-[#9CA3AF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2"
               >
+                <FileText className="w-4 h-4 shrink-0 text-[#0B489A]" aria-hidden="true" />
                 <span>{t('secondaryBtn')}</span>
-                <ArrowRight className="w-4 h-4 shrink-0 text-[#0B489A]" aria-hidden="true" />
               </Link>
             </div>
 
-            {/* Verifiable Institutional Facts Strip (Zero Fake KPIs) */}
+            {/* Verifiable Institutional Facts Strip */}
             <dl className="mt-12 pt-8 border-t border-[#E5E5E0] grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5">
               {facts.map((fact) => (
                 <div key={fact.label} className="min-w-0">
                   <dt className="text-xs font-medium text-[#6B7280]">
                     {fact.label}
                   </dt>
-                  <dd className="mt-1 text-sm font-semibold text-[#111827] tabular-nums">
+                  <dd className="mt-1 text-sm font-semibold text-[#111827] leading-snug">
                     {fact.value}
                   </dd>
                 </div>
@@ -62,9 +62,9 @@ export default function Hero() {
             </dl>
           </div>
 
-          {/* Composed Editorial Photography Frame */}
+          {/* Composed Editorial Photography Frame (Zero Decorative Badge Spam) */}
           <div className="lg:col-span-5 min-w-0">
-            <div className="bg-white border border-[#E5E5E0] rounded-2xl p-2.5 shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
+            <div className="bg-white border border-[#E5E5E0] rounded-2xl p-2.5">
               <div className="grid grid-cols-12 gap-2.5">
                 <div className="col-span-7 relative aspect-[4/5] rounded-xl overflow-hidden bg-[#0A192F]">
                   <Image
@@ -99,19 +99,14 @@ export default function Hero() {
                 </div>
               </div>
 
-              <div className="px-3 pt-3.5 pb-1.5 flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 sm:gap-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111827] leading-snug">
-                    {t('photoCaptionTitle')}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6B7280]">
-                    <MapPin className="w-3.5 h-3.5 text-[#0B489A] shrink-0" aria-hidden="true" />
-                    <span>{t('photoCaptionLocation')}</span>
-                  </p>
-                </div>
-                <span className="shrink-0 font-mono text-[11px] font-medium text-[#0B489A] bg-[#EEF4FC] px-2.5 py-1 rounded-md">
-                  TJ · 734001
-                </span>
+              <div className="px-3 pt-3.5 pb-1.5">
+                <p className="text-sm font-semibold text-[#111827] leading-snug">
+                  {t('photoCaptionTitle')}
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#6B7280]">
+                  <MapPin className="w-3.5 h-3.5 text-[#0B489A] shrink-0" aria-hidden="true" />
+                  <span>{t('photoCaptionLocation')}</span>
+                </p>
               </div>
             </div>
           </div>

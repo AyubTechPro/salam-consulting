@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  Calendar,
   Languages,
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -140,20 +139,13 @@ export default function Destinations({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0A192F]/85 via-[#0A192F]/20 to-transparent" />
 
-                  <div className="absolute top-3.5 right-3.5">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0A192F]/80 backdrop-blur-xs border border-white/15 font-mono text-[11px] font-medium text-white/95">
-                      <Calendar
-                        className="w-3 h-3 text-[#F3D999]"
-                        aria-hidden="true"
-                      />
-                      <span>{intakes}</span>
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-4 left-5 right-5">
+                  <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
                     <h2 className="font-editorial text-2xl sm:text-[1.65rem] font-semibold text-white tracking-[-0.015em] leading-tight">
                       {dest.name}
                     </h2>
+                    <span className="shrink-0 text-xs font-medium text-white/85">
+                      {intakes}
+                    </span>
                   </div>
                 </div>
 
