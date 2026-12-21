@@ -1,10 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname, useRouter, Link, routing } from '@/i18n/routing';
-import { ChevronDown, Globe, Menu, X, Check, ArrowUpRight } from 'lucide-react';
+import {
+  ChevronDown,
+  Globe,
+  Menu,
+  X,
+  Check,
+  ArrowUpRight,
+  Snowflake,
+} from 'lucide-react';
 import Image from 'next/image';
+import { isWinterEditionActive } from '@/lib/winter';
 
 const LANGUAGES = [
   { code: 'tg', short: 'TG', native: 'Тоҷикӣ' },
@@ -12,17 +21,86 @@ const LANGUAGES = [
   { code: 'en', short: 'EN', native: 'English' },
 ] as const;
 
+const WINTER_BANNER_STORAGE_KEY = 'salam:winter-2027-banner-dismissed';
+const EMPTY_SUBSCRIBE = () => () => {};
+
+function getBannerDismissedSnapshot(): boolean {
+  try {
+    return window.sessionStorage.getItem(WINTER_BANNER_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function EditorialSantaHat() {
+  return (
+    <svg
+      viewBox="0 0 40 30"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="pointer-events-none select-none absolute -top-[9px] -left-[5px] sm:-top-[10px] sm:-left-[6px] w-[22px] h-[17px] sm:w-[27px] sm:h-[20px] -rotate-[14deg] drop-shadow-[0_1px_1px_rgba(10,25,47,0.18)]"
+    >
+      {/* Tail & crown */}
+      <path
+        d="M7 20C9 10.5 17 5 26 7.5C30 8.6 33 11.5 34.5 14.5C30.8 14.2 28.2 14.5 26.2 16C25.2 13.8 22.8 12.6 19.8 13C16.2 13.5 13.5 16.5 12.5 20H7Z"
+        fill="#B91C1C"
+      />
+      <path
+        d="M7 20C9.5 10.8 17.2 5.4 25.5 7.4C22.2 8.2 17.2 11.5 15.2 19.5H7V20Z"
+        fill="#DC2626"
+      />
+      {/* Crisp white fur trim */}
+      <rect
+        x="4.5"
+        y="18.2"
+        width="23.5"
+        height="5.6"
+        rx="2.8"
+        fill="#FFFFFF"
+        stroke="#E5E5E0"
+        strokeWidth="1"
+      />
+      {/* Minimalist pom-pom */}
+      <circle
+        cx="35"
+        cy="14.8"
+        r="3.1"
+        fill="#FFFFFF"
+        stroke="#E5E5E0"
+        strokeWidth="0.9"
+      />
+    </svg>
+  );
+}
+
 export default function Navbar() {
   const t = useTranslations('Navbar');
   const tCommon = useTranslations('Common');
   const tFooter = useTranslations('Footer');
+  const tWinter = useTranslations('Winter');
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
 
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [dismissedOverride, setDismissedOverride] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
+
+  const isClient = useSyncExternalStore(
+    EMPTY_SUBSCRIBE,
+    () => true,
+    () => false
+  );
+  const isBannerStoredDismissed = useSyncExternalStore(
+    EMPTY_SUBSCRIBE,
+    getBannerDismissedSnapshot,
+    () => false
+  );
+
+  const isWinter = isClient && isWinterEditionActive();
+  const isBannerDismissed = dismissedOverride || isBannerStoredDismissed;
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
@@ -77,6 +155,15 @@ export default function Navbar() {
     }
   };
 
+  const dismissBanner = () => {
+    setDismissedOverride(true);
+    try {
+      window.sessionStorage.setItem(WINTER_BANNER_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   const navLinks = [
     { name: t('home'), href: '/' as const, isActive: pathname === '/' },
     {
@@ -91,30 +178,72 @@ export default function Navbar() {
     },
   ];
 
+  const showWinterBanner = isWinter && !isBannerDismissed;
+
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0]">
+      <header className="sticky top-0 left-0 right-0 z-50 bg-[#FBFBF9]/95 backdrop-blur-md border-b border-[#E5E5E0]">
+        {showWinterBanner ? (
+          <div className="bg-[#0A192F] text-white border-b border-white/10">
+            <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[38px] py-1.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0 text-xs sm:text-[13px] leading-snug">
+                <Snowflake
+                  className="w-3.5 h-3.5 text-[#E5B95C] shrink-0"
+                  aria-hidden="true"
+                />
+                <p className="truncate text-white/90">
+                  <span className="font-semibold text-[#F3D999]">
+                    {tWinter('bannerGreeting')}
+                  </span>
+                  <span className="mx-1.5 text-white/35" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{tWinter('bannerMessage')}</span>
+                </p>
+                <Link
+                  href="/#pathfinder"
+                  className="hidden sm:inline-flex items-center gap-1 shrink-0 font-semibold text-[#F3D999] hover:text-white underline underline-offset-4 decoration-[#E5B95C]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B95C] rounded"
+                >
+                  <span>{tWinter('bannerCta')}</span>
+                </Link>
+              </div>
+
+              <button
+                type="button"
+                onClick={dismissBanner}
+                aria-label={tWinter('dismissBanner')}
+                className="shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-white/65 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         <nav
           aria-label={tCommon('navLabel')}
           className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-3"
         >
-          {/* Left: Brand Logo */}
+          {/* Left: Brand Logo (with tasteful Winter 2027 editorial Santa hat) */}
           <Link
             href="/"
             className="shrink-0 flex items-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A] focus-visible:ring-offset-2 rounded-md"
             translate="no"
           >
-            <Image
-              src="/logo/salamconsulting-logo-original.svg"
-              alt="Salam Consulting"
-              width={196}
-              height={48}
-              priority
-              className="h-7 sm:h-10 md:h-11 w-auto"
-            />
+            <span className="relative inline-flex items-center">
+              {isWinter ? <EditorialSantaHat /> : null}
+              <Image
+                src="/logo/salamconsulting-logo-original.svg"
+                alt="Salam Consulting"
+                width={196}
+                height={48}
+                priority
+                className="h-7 sm:h-10 md:h-11 w-auto"
+              />
+            </span>
           </Link>
 
-          {/* Center: Desktop Navigation Links */}
+          {/* Center: Clean 3-Link Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1 lg:gap-2">
             {navLinks.map((link) => (
               <Link
@@ -130,12 +259,6 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
-            <Link
-              href="/#pathfinder"
-              className="px-4 py-2 text-[15px] font-medium text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F4F1] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]"
-            >
-              {t('pathfinder')}
-            </Link>
           </div>
 
           {/* Right: Desktop Language Switcher & Consultation CTA */}
@@ -269,7 +392,10 @@ export default function Navbar() {
 
           <div className="relative z-10 w-[85vw] max-w-[320px] h-full bg-white border-l border-[#E5E5E0] shadow-[0_24px_64px_-12px_rgba(10,25,47,0.22)] flex flex-col overscroll-contain overflow-y-auto">
             <div className="h-16 px-5 border-b border-[#E5E5E0] flex items-center justify-between">
-              <span className="font-semibold text-sm text-[#111827]" translate="no">
+              <span
+                className="font-semibold text-sm text-[#111827]"
+                translate="no"
+              >
                 Salam Consulting
               </span>
               <button
@@ -299,13 +425,6 @@ export default function Navbar() {
                     {link.name}
                   </Link>
                 ))}
-                <Link
-                  href="/#pathfinder"
-                  onClick={() => setIsMobileOpen(false)}
-                  className="px-3.5 py-3 rounded-lg text-base font-medium text-[#111827] hover:bg-[#F4F4F1] transition-colors"
-                >
-                  {t('pathfinder')}
-                </Link>
               </div>
 
               <div className="border-t border-[#E5E5E0] pt-5">
@@ -355,7 +474,10 @@ export default function Navbar() {
                     className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-[#E5E5E0] text-xs font-medium text-[#111827] hover:bg-[#F4F4F1] transition-colors"
                   >
                     <span>WhatsApp</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280]" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="w-3.5 h-3.5 text-[#6B7280]"
+                      aria-hidden="true"
+                    />
                   </a>
                   <a
                     href="https://t.me/salamconsultingedu"
@@ -364,7 +486,10 @@ export default function Navbar() {
                     className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg border border-[#E5E5E0] text-xs font-medium text-[#111827] hover:bg-[#F4F4F1] transition-colors"
                   >
                     <span>Telegram</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280]" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="w-3.5 h-3.5 text-[#6B7280]"
+                      aria-hidden="true"
+                    />
                   </a>
                 </div>
                 <p className="text-xs text-[#6B7280] leading-relaxed">

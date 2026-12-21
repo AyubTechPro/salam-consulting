@@ -87,7 +87,7 @@ export default function Contact() {
   };
 
   return (
-    <section className="pt-28 pb-16 md:pt-36 md:pb-24 bg-[#FBFBF9] min-h-screen">
+    <section className="pt-12 pb-16 md:pt-16 md:pb-24 bg-[#FBFBF9] min-h-screen">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12 md:mb-16">
           <h1 className="font-editorial text-[2.25rem] sm:text-[3rem] lg:text-[3.5rem] font-semibold leading-[1.1] tracking-[-0.02em] text-[#111827] text-balance">

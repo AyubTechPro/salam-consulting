@@ -11,6 +11,7 @@ import { Suspense } from 'react';
 import { routing } from '@/i18n/routing';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import WinterSnowfall from '@/components/WinterSnowfall';
 import { PostHogProvider, PostHogPageview } from '@/lib/posthog';
 import { buildLocalizedMetadata, SITE_URL } from '@/lib/seo';
 import '../globals.css';
@@ -150,6 +151,7 @@ export default async function RootLayout(props: {
               {props.children}
             </div>
             <Footer />
+            <WinterSnowfall />
           </NextIntlClientProvider>
         </PostHogProvider>
       </body>

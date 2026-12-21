@@ -107,26 +107,84 @@ export default function Pathfinder({
   const timelineLabel = t(`timelines.${timelineKey}`);
   const trackLabel = t(`tracks.${track}.title`);
 
-  // Allow destination cards on /study-abroad to pre-select a corridor cleanly
+  // Allow destination cards on /study-abroad (or direct URL links) to pre-select a corridor cleanly
   useEffect(() => {
+    const resolveCorridorFromParam = (rawParam: string): string | null => {
+      const cleaned = rawParam.trim();
+      if (!cleaned) return null;
+      const lower = cleaned.toLowerCase();
+
+      // Match known slug keys (korea, turkiye, malaysia, china, azerbaijan, uzbekistan)
+      const matchedFallbackKey = FALLBACK_CORRIDOR_KEYS.find(
+        (key) => key === lower
+      );
+      if (matchedFallbackKey) {
+        const localized = tDest(matchedFallbackKey);
+        const inList = studentCorridors.find(
+          (item) => item.toLowerCase() === localized.toLowerCase()
+        );
+        return inList || localized;
+      }
+
+      // Match exact or partial localized/CMS destination name
+      const directMatch = studentCorridors.find(
+        (item) =>
+          item.toLowerCase() === lower || item.toLowerCase().includes(lower)
+      );
+      return directMatch || cleaned;
+    };
+
+    const applyPreselection = (rawParam: string, shouldScroll: boolean) => {
+      const resolved = resolveCorridorFromParam(rawParam);
+      if (!resolved) return;
+
+      setTrack('student');
+      setCorridor(resolved);
+      setGoalKey('bachelor');
+      setStep(2);
+      setIsSubmitted(false);
+      setError('');
+
+      if (shouldScroll) {
+        window.requestAnimationFrame(() => {
+          document
+            .getElementById('pathfinder')
+            ?.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+    };
+
+    const checkLocationForDestination = () => {
+      const searchParams = new URLSearchParams(window.location.search);
+      let destParam = searchParams.get('destination');
+
+      if (!destParam && window.location.hash.includes('?')) {
+        const hashQuery = window.location.hash.split('?')[1] || '';
+        destParam = new URLSearchParams(hashQuery).get('destination');
+      }
+
+      if (destParam) {
+        applyPreselection(destParam, true);
+      }
+    };
+
+    checkLocationForDestination();
+
     const onExternalSelect = (event: Event) => {
       const custom = event as CustomEvent<{ corridor?: string }>;
-      const chosen = custom.detail?.corridor;
-      if (chosen) {
-        setTrack('student');
-        setCorridor(chosen);
-        setGoalKey('bachelor');
-        setStep(2);
-        setIsSubmitted(false);
-        setError('');
+      if (custom.detail?.corridor) {
+        applyPreselection(custom.detail.corridor, false);
       }
     };
 
     window.addEventListener('salam:pathfinder-select', onExternalSelect);
+    window.addEventListener('hashchange', checkLocationForDestination);
     return () => {
       window.removeEventListener('salam:pathfinder-select', onExternalSelect);
+      window.removeEventListener('hashchange', checkLocationForDestination);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   const handleTrackSwitch = (nextTrack: Track) => {
     setTrack(nextTrack);

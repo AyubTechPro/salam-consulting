@@ -5,12 +5,54 @@ import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { isConfiguredImageUrl, isSafeHttpUrl } from '@/lib/url';
 
-const FALLBACK_LOGOS = [
-  { id: 'fallback-1', src: '/partner-logos/partner-01.webp', labelKey: 'fallbackPartner1' },
-  { id: 'fallback-2', src: '/partner-logos/partner-02.webp', labelKey: 'fallbackPartner2' },
-  { id: 'fallback-3', src: '/partner-logos/partner-03.webp', labelKey: 'fallbackPartner3' },
-  { id: 'fallback-4', src: '/partner-logos/partner-04.webp', labelKey: 'fallbackPartner4' },
-  { id: 'fallback-5', src: '/partner-logos/partner-05.webp', labelKey: 'fallbackPartner5' },
+type FallbackPartner = {
+  id: string;
+  src: string;
+  labelKey:
+    | 'fallbackPartner1'
+    | 'fallbackPartner2'
+    | 'fallbackPartner3'
+    | 'fallbackPartner4'
+    | 'fallbackPartner5';
+  /** Per-logo optical normalization so all marks read at balanced scale */
+  imageClassName: string;
+  /** Intentional dark inner badge for dark-ground partner marks */
+  darkBadgeClassName?: string;
+};
+
+const FALLBACK_LOGOS: readonly FallbackPartner[] = [
+  {
+    id: 'fallback-1',
+    src: '/partner-logos/partner-01.webp',
+    labelKey: 'fallbackPartner1',
+    imageClassName: 'object-contain scale-[1.42]',
+  },
+  {
+    id: 'fallback-2',
+    src: '/partner-logos/partner-02.webp',
+    labelKey: 'fallbackPartner2',
+    imageClassName: 'object-contain p-1',
+  },
+  {
+    id: 'fallback-3',
+    src: '/partner-logos/partner-03.webp',
+    labelKey: 'fallbackPartner3',
+    imageClassName: 'object-contain p-0.5 scale-[1.06]',
+  },
+  {
+    id: 'fallback-4',
+    src: '/partner-logos/partner-04.webp',
+    labelKey: 'fallbackPartner4',
+    imageClassName: 'object-contain p-1.5',
+    darkBadgeClassName:
+      'bg-[#260C10] border border-[#0A192F]/15 rounded-xl w-[132px] h-[76px] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+  },
+  {
+    id: 'fallback-5',
+    src: '/partner-logos/partner-05.webp',
+    labelKey: 'fallbackPartner5',
+    imageClassName: 'object-contain p-0.5',
+  },
 ] as const;
 
 export type DynamicPartner = {
@@ -19,6 +61,14 @@ export type DynamicPartner = {
   logo_url?: string | null;
   website_url?: string | null;
 };
+
+function needsDarkBadge(name: string, logoUrl?: string | null): boolean {
+  const haystack = `${name} ${logoUrl ?? ''}`.toLowerCase();
+  return (
+    haystack.includes('korea pro viza') ||
+    haystack.includes('partner-04')
+  );
+}
 
 export default function PartnerLogos({
   partners = [],
@@ -50,18 +100,36 @@ export default function PartnerLogos({
                   partner.website_url && isSafeHttpUrl(partner.website_url)
                     ? partner.website_url
                     : null;
+                const isDarkMark = needsDarkBadge(
+                  partner.name,
+                  partner.logo_url
+                );
 
                 const tileBody = (
                   <>
-                    <div className="relative w-full h-20 flex items-center justify-center">
+                    <div className="w-full h-24 flex items-center justify-center overflow-hidden">
                       {hasValidLogo ? (
-                        <Image
-                          src={(partner.logo_url as string).trim()}
-                          alt={partner.name}
-                          fill
-                          sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 18vw"
-                          className="object-contain p-2 grayscale opacity-85 group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity] duration-200"
-                        />
+                        isDarkMark ? (
+                          <div className="relative w-[132px] h-[76px] rounded-xl bg-[#260C10] border border-[#0A192F]/15 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                            <Image
+                              src={(partner.logo_url as string).trim()}
+                              alt={partner.name}
+                              fill
+                              sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 18vw"
+                              className="object-contain p-1.5"
+                            />
+                          </div>
+                        ) : (
+                          <div className="relative w-full h-full">
+                            <Image
+                              src={(partner.logo_url as string).trim()}
+                              alt={partner.name}
+                              fill
+                              sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 18vw"
+                              className="object-contain p-1.5"
+                            />
+                          </div>
+                        )
                       ) : (
                         <span className="text-sm font-semibold text-[#111827] text-center line-clamp-2 px-2">
                           {partner.name}
@@ -83,7 +151,7 @@ export default function PartnerLogos({
                 );
 
                 const tileClass =
-                  'group flex flex-col justify-between bg-white border border-[#E5E5E0] hover:border-[#0B489A]/40 rounded-2xl p-4 sm:p-5 transition-colors shadow-[0_1px_2px_rgba(17,24,39,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]';
+                  'group flex flex-col justify-between bg-white border border-[#E5E5E0] hover:border-[#0B489A]/45 rounded-2xl p-4 sm:p-5 transition-colors shadow-[0_1px_2px_rgba(17,24,39,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B489A]';
 
                 return safeWebsite ? (
                   <a
@@ -102,22 +170,47 @@ export default function PartnerLogos({
                   </div>
                 );
               })
-            : FALLBACK_LOGOS.map((item) => (
-                <div
-                  key={item.id}
-                  className="group flex items-center justify-center bg-white border border-[#E5E5E0] hover:border-[#CFCFC7] rounded-2xl p-5 h-32 transition-colors shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
-                >
-                  <div className="relative w-full h-full">
-                    <Image
-                      src={item.src}
-                      alt={t(item.labelKey)}
-                      fill
-                      sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 18vw"
-                      className="object-contain p-1.5 grayscale opacity-85 group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity] duration-200"
-                    />
+            : FALLBACK_LOGOS.map((item) => {
+                const label = t(item.labelKey);
+                return (
+                  <div
+                    key={item.id}
+                    className="group flex flex-col justify-between bg-white border border-[#E5E5E0] hover:border-[#0B489A]/35 rounded-2xl p-4 sm:p-5 transition-colors shadow-[0_1px_2px_rgba(17,24,39,0.04)]"
+                  >
+                    <div className="w-full h-24 flex items-center justify-center overflow-hidden">
+                      {item.darkBadgeClassName ? (
+                        <div
+                          className={`relative overflow-hidden ${item.darkBadgeClassName}`}
+                        >
+                          <Image
+                            src={item.src}
+                            alt={label}
+                            fill
+                            sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 18vw"
+                            className={item.imageClassName}
+                          />
+                        </div>
+                      ) : (
+                        <div className="relative w-full h-full">
+                          <Image
+                            src={item.src}
+                            alt={label}
+                            fill
+                            sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 18vw"
+                            className={item.imageClassName}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-3 pt-3 border-t border-[#ECECE7] w-full flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-[#4B5563] truncate">
+                        {label}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
         </div>
       </div>
     </section>

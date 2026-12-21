@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Destinations from '@/components/Destinations';
 import Services from '@/components/Services';
-import Pathfinder from '@/components/Pathfinder';
 import Cta from '@/components/Cta';
 import { getSupabasePublic } from '@/lib/supabase';
 import { buildLocalizedMetadata } from '@/lib/seo';
@@ -42,9 +41,6 @@ export default async function StudyAbroadPage() {
     <main className="flex min-h-screen flex-col bg-[#FBFBF9] font-sans">
       <Destinations destinations={safeDestinations} />
       <Services />
-      <Pathfinder
-        destinations={safeDestinations.map((d) => ({ id: d.id, name: d.name }))}
-      />
       <Cta />
     </main>
   );

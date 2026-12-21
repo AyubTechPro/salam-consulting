@@ -13,6 +13,14 @@
     "errorDescription": "An unexpected error occurred while loading this page. Please try again.",
     "tryAgain": "Try Again"
   },
+  "Winter": {
+    "bannerGreeting": "New Year 2027",
+    "bannerMessage": "Spring & Fall 2027 international admissions are now open.",
+    "bannerCta": "Plan 2027 intake",
+    "dismissBanner": "Dismiss seasonal notice",
+    "snowPause": "Pause winter snowfall",
+    "snowResume": "Enable winter snowfall"
+  },
   "Navbar": {
     "home": "Home",
     "about": "About Us",
@@ -149,6 +157,8 @@
   "Services": {
     "title": "Seven-Stage Advisory Framework",
     "subtitle": "Structured, accountable support from your first consultation through safe arrival on campus.",
+    "assuranceNote": "Every applicant works with a dedicated Dushanbe advisor from initial transcript evaluation through embassy preparation and campus arrival.",
+    "startCta": "Book a consultation",
     "items": {
       "consultation": {
         "title": "1. Consultation",
@@ -196,17 +206,67 @@
     "uzbekistan": "Uzbekistan",
     "uzbekistanDesc": "Study at expanding international university branch campuses in the historic heart of the Silk Road.",
     "other": "Other Destinations",
-    "planWithPathfinder": "Plan this destination"
+    "planWithPathfinder": "Plan this destination",
+    "factLabels": {
+      "languages": "Languages",
+      "scholarships": "Key Scholarships",
+      "fields": "Popular Fields",
+      "intakes": "Intakes"
+    },
+    "facts": {
+      "korea": {
+        "languages": "English / Korean",
+        "scholarships": "GKS & University Merit",
+        "fields": "Computer Science, Engineering, Global Business",
+        "intakes": "Spring · Fall"
+      },
+      "turkiye": {
+        "languages": "English / Turkish",
+        "scholarships": "Türkiye Bursları & Merit",
+        "fields": "Medicine, Architecture, International Relations",
+        "intakes": "Spring · Fall"
+      },
+      "malaysia": {
+        "languages": "English",
+        "scholarships": "University Merit Waivers",
+        "fields": "Finance, Software Engineering, Hospitality",
+        "intakes": "Spring · Fall"
+      },
+      "china": {
+        "languages": "English / Chinese",
+        "scholarships": "CSC & Provincial Grants",
+        "fields": "AI & Robotics, Clinical Medicine, International Trade",
+        "intakes": "Spring · Fall"
+      },
+      "azerbaijan": {
+        "languages": "English / Russian / Azerbaijani",
+        "scholarships": "State & OIC Scholarships",
+        "fields": "Energy Engineering, IT, Economics",
+        "intakes": "Fall · Spring"
+      },
+      "uzbekistan": {
+        "languages": "English / Russian",
+        "scholarships": "Branch Campus Merit Grants",
+        "fields": "Business Administration, CS, International Law",
+        "intakes": "Fall · Spring"
+      },
+      "default": {
+        "languages": "English / Local Track",
+        "scholarships": "Merit & Institutional Grants",
+        "fields": "Business, STEM, Social Sciences",
+        "intakes": "Spring · Fall"
+      }
+    }
   },
   "Partners": {
     "title": "Institutional Partners & Collaborations",
     "subtitle": "Universities and international educational organizations collaborating with Salam Consulting.",
     "visitWebsite": "Visit institutional website",
-    "fallbackPartner1": "International University Partner I",
-    "fallbackPartner2": "Kangwon National University",
-    "fallbackPartner3": "International Education Partner III",
-    "fallbackPartner4": "Global Academic Partner IV",
-    "fallbackPartner5": "Accredited Higher Education Partner V"
+    "fallbackPartner1": "MYAGENCY.",
+    "fallbackPartner2": "Kangwon National University (KNU)",
+    "fallbackPartner3": "SalamScholarships",
+    "fallbackPartner4": "Korea Pro Viza",
+    "fallbackPartner5": "Busan Women's College"
   },
   "Gallery": {
     "title": "Delegations, Campus Visits & Events",
@@ -218,7 +278,33 @@
     "prevPhoto": "Previous photograph",
     "nextPhoto": "Next photograph",
     "photoCounter": "{current} / {total}",
-    "eventAlt": "Salam Consulting institutional meeting and education event {number}"
+    "eventAlt": "Salam Consulting institutional meeting and education event {number}",
+    "items": {
+      "knuMou": {
+        "title": "Kangwon National University (KNU) MoU Exchange",
+        "location": "Chuncheon, South Korea · Institutional Partnership"
+      },
+      "busanMou": {
+        "title": "Busan Women's University MoU Signing Ceremony",
+        "location": "Dushanbe, Tajikistan · Student Recruitment Agreement"
+      },
+      "uzswluMeeting": {
+        "title": "Uzbekistan State World Languages University Visit",
+        "location": "Tashkent, Uzbekistan · Academic Cooperation"
+      },
+      "tashkentDelegation": {
+        "title": "Tashkent Higher Education Leadership Delegation",
+        "location": "Tashkent, Uzbekistan · Campus Exchange"
+      },
+      "leadershipAward": {
+        "title": "Global Compassion & Education Fellowship Recognition",
+        "location": "International Summit · Youth Advocacy"
+      },
+      "youthWorkshop": {
+        "title": "International Youth & Higher Education Seminar",
+        "location": "Summer School 2025 · Student Workshop"
+      }
+    }
   },
   "About": {
     "title": "Who We Are",
@@ -273,10 +359,14 @@
   },
   "Footer": {
     "empowering": "International education advisory and B2B university partnerships headquartered in Dushanbe, Tajikistan.",
+    "hqLabel": "Dushanbe HQ",
+    "destinationsHeading": "Study Destinations",
     "quickLinks": "Navigation",
     "directChannels": "Direct Channels & Office",
+    "directAdvisoryHeading": "Direct Advisory",
     "pathfinderLink": "Interactive Pathfinder",
     "address": "Rudaki Avenue 53, Dushanbe 734001, Tajikistan",
+    "hoursLabel": "Mon – Sat · 09:00 – 18:00 (TJ)",
     "whatsappUs": "WhatsApp Us",
     "telegramSupport": "Telegram Support",
     "allRightsReserved": "All rights reserved.",
