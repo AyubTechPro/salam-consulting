@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
-import { buildLocalizedMetadata } from '@/lib/seo';
+import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedMetadata,
+  buildSpeakableWebPageJsonLd,
+} from '@/lib/seo';
 import { routing } from '@/i18n/routing';
 import PartnerBriefPrintBar from '@/components/PartnerBriefPrintBar';
 
@@ -45,12 +49,27 @@ export default async function PartnersBriefPage({
     ? locale
     : routing.defaultLocale;
 
-  const [tBrief, tModels, tDest, tFooter] = await Promise.all([
+  const [tBrief, tModels, tDest, tFooter, tNav, tMeta] = await Promise.all([
     getTranslations({ locale: safeLocale, namespace: 'PartnersBrief' }),
     getTranslations({ locale: safeLocale, namespace: 'EngagementModels' }),
     getTranslations({ locale: safeLocale, namespace: 'Destinations' }),
     getTranslations({ locale: safeLocale, namespace: 'Footer' }),
+    getTranslations({ locale: safeLocale, namespace: 'Navbar' }),
+    getTranslations({ locale: safeLocale, namespace: 'Metadata' }),
   ]);
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(safeLocale, [
+    { name: tNav('home'), path: '' },
+    { name: tBrief('documentType'), path: '/partners-brief' },
+  ]);
+
+  const speakableSchema = buildSpeakableWebPageJsonLd({
+    locale: safeLocale,
+    routePath: '/partners-brief',
+    name: tMeta('partnersBriefTitle'),
+    description: tMeta('partnersBriefDescription'),
+    cssSelectors: ['#partners-brief-title', '#partners-brief-summary'],
+  });
 
   const identityRows = [
     { label: tBrief('legalNameLabel'), value: tBrief('legalNameValue') },
@@ -81,6 +100,14 @@ export default async function PartnersBriefPage({
 
   return (
     <main className="min-h-screen bg-[#F4F4F1] print:bg-white pb-16 print:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(speakableSchema) }}
+      />
       <PartnerBriefPrintBar
         backLabel={tBrief('backToSite')}
         printLabel={tBrief('printBtn')}
@@ -103,10 +130,16 @@ export default async function PartnersBriefPage({
               <p className="text-xs font-semibold text-[#0B489A]">
                 {tBrief('documentType')}
               </p>
-              <h1 className="mt-1.5 font-editorial text-2xl sm:text-[2rem] font-semibold leading-[1.16] tracking-[-0.02em] text-[#111827]">
+              <h1
+                id="partners-brief-title"
+                className="mt-1.5 font-editorial text-2xl sm:text-[2rem] font-semibold leading-[1.16] tracking-[-0.02em] text-[#111827]"
+              >
                 {tBrief('title')}
               </h1>
-              <p className="mt-2.5 text-sm text-[#4B5563] leading-relaxed max-w-[60ch]">
+              <p
+                id="partners-brief-summary"
+                className="mt-2.5 text-sm text-[#4B5563] leading-relaxed max-w-[60ch]"
+              >
                 {tBrief('subtitle')}
               </p>
             </div>
@@ -203,12 +236,23 @@ export default async function PartnersBriefPage({
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
+                <caption className="sr-only">
+                  {tBrief('corridorsHeading')}
+                </caption>
                 <thead>
                   <tr className="border-y border-[#111827] text-xs font-semibold text-[#111827]">
-                    <th className="py-2.5 pr-4">{tBrief('corridorColCountry')}</th>
-                    <th className="py-2.5 pr-4">{tBrief('corridorColLanguages')}</th>
-                    <th className="py-2.5 pr-4">{tBrief('corridorColFields')}</th>
-                    <th className="py-2.5">{tBrief('corridorColIntakes')}</th>
+                    <th scope="col" className="py-2.5 pr-4">
+                      {tBrief('corridorColCountry')}
+                    </th>
+                    <th scope="col" className="py-2.5 pr-4">
+                      {tBrief('corridorColLanguages')}
+                    </th>
+                    <th scope="col" className="py-2.5 pr-4">
+                      {tBrief('corridorColFields')}
+                    </th>
+                    <th scope="col" className="py-2.5">
+                      {tBrief('corridorColIntakes')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#ECECE7]">

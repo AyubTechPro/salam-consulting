@@ -29,6 +29,25 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## AI Discoverability & IndexNow
+
+This site exposes machine-readable AI discovery endpoints and real-time search indexing:
+
+- `/robots.txt` — explicit allowlist for major search and AI crawlers (while disallowing `/api/` and `/admin`).
+- `/sitemap.xml` — localized canonical URLs with `en`, `ru`, `tg`, and `x-default` alternates.
+- `/llms.txt` & `/llms-full.txt` — concise and full single-fetch Markdown entity dossiers.
+- `/.well-known/brand-facts.json` — structured JSON brand facts and entity disambiguation.
+- **IndexNow real-time indexing** (Bing, ChatGPT Search, Copilot, Yandex):
+  - Key file: `public/b7f4c9a2e1d84360a5f29c8e14b6d307.txt` (override via `INDEXNOW_KEY` with a matching `public/<INDEXNOW_KEY>.txt`).
+  - Submit all canonical public URLs after a production deployment:
+    ```bash
+    npm run ping:indexnow
+    ```
+  - Preview payload without network calls:
+    ```bash
+    npm run ping:indexnow -- --dry-run
+    ```
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

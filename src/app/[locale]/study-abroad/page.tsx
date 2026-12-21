@@ -4,7 +4,7 @@ import Destinations from '@/components/Destinations';
 import Services from '@/components/Services';
 import Cta from '@/components/Cta';
 import { getSupabasePublic } from '@/lib/supabase';
-import { buildLocalizedMetadata } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildLocalizedMetadata } from '@/lib/seo';
 import { routing } from '@/i18n/routing';
 
 export async function generateMetadata({
@@ -26,19 +26,39 @@ export async function generateMetadata({
   });
 }
 
-export default async function StudyAbroadPage() {
-  const supabase = getSupabasePublic();
-  const { data: destinations } = supabase
-    ? await supabase
-        .from('destinations')
-        .select('id, name, description, image_url')
-        .order('created_at', { ascending: false })
-    : { data: [] };
+export default async function StudyAbroadPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const safeLocale = routing.locales.includes(locale as 'en' | 'ru' | 'tg')
+    ? locale
+    : routing.defaultLocale;
 
-  const safeDestinations = destinations || [];
+  const supabase = getSupabasePublic();
+  const [tNav, destinationsResult] = await Promise.all([
+    getTranslations({ locale: safeLocale, namespace: 'Navbar' }),
+    supabase
+      ? supabase
+          .from('destinations')
+          .select('id, name, description, image_url')
+          .order('created_at', { ascending: false })
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  const safeDestinations = destinationsResult.data || [];
+  const breadcrumbSchema = buildBreadcrumbJsonLd(safeLocale, [
+    { name: tNav('home'), path: '' },
+    { name: tNav('destinations'), path: '/study-abroad' },
+  ]);
 
   return (
     <main className="flex min-h-screen flex-col bg-[#FBFBF9] font-sans">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <Destinations destinations={safeDestinations} />
       <Services />
       <Cta />

@@ -10,6 +10,8 @@
     "test": "vitest run",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:media": "node scripts/check-media-budget.mjs",
+    "check:ai": "node scripts/check-ai-visibility.mjs",
+    "ping:indexnow": "node scripts/ping-indexnow.mjs",
     "verify:smoke": "node scripts/smoke-verify.mjs",
     "verify": "node scripts/verify.mjs"
   },

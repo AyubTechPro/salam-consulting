@@ -24,12 +24,15 @@ export default function HomeAbout() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left 60%: Factual Third-Person Company Profile */}
           <div className="lg:col-span-7 min-w-0">
-            <h2 className="font-editorial text-[1.75rem] sm:text-[2.15rem] lg:text-[2.45rem] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111827] text-balance">
+            <h2
+              id="about-heading"
+              className="font-editorial text-[1.75rem] sm:text-[2.15rem] lg:text-[2.45rem] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111827] text-balance"
+            >
               {t('title')}
             </h2>
 
             <div className="mt-6 space-y-4 text-[15.5px] sm:text-base text-[#4B5563] leading-[1.72] max-w-[62ch]">
-              <p>{t('paragraph1')}</p>
+              <p id="about-summary">{t('paragraph1')}</p>
               <p>{t('paragraph2')}</p>
             </div>
 

@@ -8,7 +8,12 @@ import Gallery from '@/components/Gallery';
 import Faq from '@/components/Faq';
 import Cta from '@/components/Cta';
 import { getSupabasePublic } from '@/lib/supabase';
-import { buildFaqJsonLd, buildLocalizedMetadata, FAQ_KEYS } from '@/lib/seo';
+import {
+  buildFaqJsonLd,
+  buildLocalizedMetadata,
+  buildSpeakableWebPageJsonLd,
+  FAQ_KEYS,
+} from '@/lib/seo';
 import { routing } from '@/i18n/routing';
 
 export async function generateMetadata({
@@ -42,7 +47,8 @@ export default async function Home({
 
   const supabase = getSupabasePublic();
 
-  const [tFaq, partnersResult] = await Promise.all([
+  const [tMeta, tFaq, partnersResult] = await Promise.all([
+    getTranslations({ locale: safeLocale, namespace: 'Metadata' }),
     getTranslations({ locale: safeLocale, namespace: 'Faq' }),
     supabase
       ? supabase
@@ -60,11 +66,28 @@ export default async function Home({
     }))
   );
 
+  const speakableSchema = buildSpeakableWebPageJsonLd({
+    locale: safeLocale,
+    routePath: '',
+    name: tMeta('title'),
+    description: tMeta('description'),
+    cssSelectors: [
+      '#hero-heading',
+      '#hero-summary',
+      '#about-heading',
+      '#about-summary',
+    ],
+  });
+
   return (
     <main className="flex min-h-screen flex-col bg-[#FBFBF9] font-sans">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(speakableSchema) }}
       />
       <Hero />
       <HomeAbout />

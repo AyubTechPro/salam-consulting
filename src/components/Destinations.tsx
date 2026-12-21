@@ -251,6 +251,70 @@ export default function Destinations({
             );
           })}
         </div>
+
+        {/* Hairline-Ruled Structured Comparison Table (Clean Semantic Extraction for Students, Parents & AI Overviews) */}
+        <div className="mt-14 md:mt-16 pt-10 border-t border-[#E5E5E0]">
+          <div className="max-w-2xl mb-6">
+            <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.015em] text-[#111827]">
+              {t('comparisonTitle')}
+            </h2>
+            <p className="mt-2 text-sm sm:text-[15px] text-[#4B5563] leading-relaxed">
+              {t('comparisonSubtitle')}
+            </p>
+          </div>
+
+          <div className="overflow-x-auto bg-white border border-[#E5E5E0] rounded-2xl">
+            <table className="w-full text-left border-collapse text-sm">
+              <caption className="sr-only">{t('comparisonTitle')}</caption>
+              <thead>
+                <tr className="bg-[#F4F4F1] border-b border-[#E5E5E0] text-xs font-semibold text-[#111827]">
+                  <th scope="col" className="py-3.5 px-5 whitespace-nowrap">
+                    {t('factLabels.country')}
+                  </th>
+                  <th scope="col" className="py-3.5 px-4 whitespace-nowrap">
+                    {t('factLabels.languages')}
+                  </th>
+                  <th scope="col" className="py-3.5 px-4 whitespace-nowrap">
+                    {t('factLabels.scholarships')}
+                  </th>
+                  <th scope="col" className="py-3.5 px-4">
+                    {t('factLabels.fields')}
+                  </th>
+                  <th scope="col" className="py-3.5 px-5 whitespace-nowrap">
+                    {t('factLabels.intakes')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#ECECE7]">
+                {items.map((dest) => (
+                  <tr
+                    key={`compare-${dest.id}`}
+                    className="hover:bg-[#FBFBF9] transition-colors"
+                  >
+                    <th
+                      scope="row"
+                      className="py-3.5 px-5 font-semibold text-[#111827] whitespace-nowrap"
+                    >
+                      {dest.name}
+                    </th>
+                    <td className="py-3.5 px-4 text-[#4B5563] whitespace-nowrap">
+                      {t(`facts.${dest.factKey}.languages`)}
+                    </td>
+                    <td className="py-3.5 px-4 text-[#4B5563]">
+                      {t(`facts.${dest.factKey}.scholarships`)}
+                    </td>
+                    <td className="py-3.5 px-4 text-[#4B5563]">
+                      {t(`facts.${dest.factKey}.fields`)}
+                    </td>
+                    <td className="py-3.5 px-5 text-[#4B5563] whitespace-nowrap">
+                      {t(`facts.${dest.factKey}.intakes`)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   );

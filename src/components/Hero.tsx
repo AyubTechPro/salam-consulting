@@ -38,11 +38,17 @@ export default function Hero() {
               </div>
             ) : null}
 
-            <h1 className="font-editorial text-[2.25rem] sm:text-[3rem] lg:text-[3.75rem] font-semibold leading-[1.08] tracking-[-0.025em] text-[#111827] text-balance">
+            <h1
+              id="hero-heading"
+              className="font-editorial text-[2.25rem] sm:text-[3rem] lg:text-[3.75rem] font-semibold leading-[1.08] tracking-[-0.025em] text-[#111827] text-balance"
+            >
               {t('title')}
             </h1>
 
-            <p className="mt-6 text-lg md:text-[1.125rem] leading-[1.68] text-[#4B5563] max-w-[58ch]">
+            <p
+              id="hero-summary"
+              className="mt-6 text-lg md:text-[1.125rem] leading-[1.68] text-[#4B5563] max-w-[58ch]"
+            >
               {t('description')}
             </p>
 

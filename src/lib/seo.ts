@@ -1,7 +1,23 @@
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 
-export const SITE_URL = 'https://www.salamconsultingedu.com';
+export const DEFAULT_SITE_URL = 'https://www.salamconsultingedu.com';
+
+export function resolveSiteUrl(rawUrl = process.env.NEXT_PUBLIC_SITE_URL): string {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return DEFAULT_SITE_URL;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return DEFAULT_SITE_URL;
+    }
+    return parsed.origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
+export const SITE_URL = resolveSiteUrl();
 
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const FOUNDER_ID = `${SITE_URL}/#founder`;
@@ -12,6 +28,38 @@ const OG_LOCALE_MAP: Record<string, string> = {
   ru: 'ru_RU',
   tg: 'tg_TJ',
 };
+
+const DEFAULT_SAME_AS = [
+  'https://www.instagram.com/salamconsultingedu',
+  'https://www.linkedin.com/company/salamconsulting/',
+  'https://t.me/salamconsultingedu',
+] as const;
+
+export function resolveSameAsUrls(
+  env: Record<string, string | undefined> = process.env
+): string[] {
+  const urls = new Set<string>(DEFAULT_SAME_AS);
+  const candidates = [
+    env.NEXT_PUBLIC_LINKEDIN_URL,
+    env.NEXT_PUBLIC_WIKIDATA_URL,
+  ];
+
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:') {
+        parsed.searchParams.delete('igsh');
+        urls.add(parsed.toString());
+      }
+    } catch {
+      // Ignore malformed optional profile URLs
+    }
+  }
+
+  return Array.from(urls);
+}
 
 export type PublicRoutePath =
   | ''
@@ -45,6 +93,24 @@ export function buildLocalizedMetadata(params: {
     alternates: {
       canonical: canonicalUrl,
       languages,
+      types: {
+        'text/plain': [
+          {
+            url: `${SITE_URL}/llms.txt`,
+            title: 'Salam Consulting LLMs Overview (llms.txt)',
+          },
+          {
+            url: `${SITE_URL}/llms-full.txt`,
+            title: 'Salam Consulting Full AI Dossier (llms-full.txt)',
+          },
+        ],
+        'application/json': [
+          {
+            url: `${SITE_URL}/.well-known/brand-facts.json`,
+            title: 'Salam Consulting Brand Facts JSON',
+          },
+        ],
+      },
     },
     openGraph: {
       title,
@@ -126,9 +192,18 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
           { '@type': 'Place', name: 'Central Asia' },
         ],
         knowsAbout: [
+          'International Higher Education',
+          'University Partnerships in Tajikistan',
+          'Central Asia Student Admissions',
           'International University Partnerships',
           'University Cooperation Agreements in Central Asia',
           'Study Abroad Advising in Tajikistan',
+          'Study Abroad South Korea',
+          'Study Abroad Türkiye',
+          'Study Abroad Malaysia',
+          'Study Abroad China',
+          'Study Abroad Azerbaijan',
+          'Study Abroad Uzbekistan',
           'Student Application and Visa Document Review',
           'University Delegation Visits in Dushanbe',
         ],
@@ -140,11 +215,7 @@ export function buildSiteKnowledgeGraph(input: SiteKnowledgeGraphInput) {
           areaServed: 'TJ',
           availableLanguage: ['English', 'Russian', 'Tajik'],
         },
-        sameAs: [
-          'https://www.instagram.com/salamconsultingedu',
-          'https://t.me/salamconsultingedu',
-          'https://www.linkedin.com/company/salamconsulting/',
-        ],
+        sameAs: resolveSameAsUrls(),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'University Partnerships and Study Abroad Services',
@@ -230,5 +301,52 @@ export function buildFaqJsonLd(locale: string, items: FaqJsonLdItem[]) {
         text: item.answer,
       },
     })),
+  };
+}
+
+export interface BreadcrumbItem {
+  name: string;
+  path: PublicRoutePath;
+}
+
+export function buildBreadcrumbJsonLd(locale: string, items: BreadcrumbItem[]) {
+  const leafPath = items[items.length - 1]?.path ?? '';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    '@id': `${SITE_URL}/${locale}${leafPath}#breadcrumb`,
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: `${SITE_URL}/${locale}${item.path}`,
+    })),
+  };
+}
+
+export interface SpeakableWebPageInput {
+  locale: string;
+  routePath: PublicRoutePath;
+  name: string;
+  description: string;
+  cssSelectors: string[];
+}
+
+export function buildSpeakableWebPageJsonLd(input: SpeakableWebPageInput) {
+  const pageUrl = `${SITE_URL}/${input.locale}${input.routePath}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: input.name,
+    description: input.description,
+    inLanguage: input.locale,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': ORG_ID },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: input.cssSelectors,
+    },
   };
 }

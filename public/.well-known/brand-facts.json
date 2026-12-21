@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1.0",
+  "lastVerified": "2026-12-21",
+  "canonicalDomain": "www.salamconsultingedu.com",
+  "canonicalUrl": "https://www.salamconsultingedu.com",
+  "organization": {
+    "name": "Salam Consulting",
+    "category": [
+      "International Higher Education Advisory",
+      "B2B University Partnerships",
+      "Study Abroad Consulting"
+    ],
+    "foundingDate": "2024-02",
+    "founder": {
+      "name": "Abdurahmonbek Akhmedov",
+      "role": "Founder and Managing Director"
+    },
+    "headquarters": {
+      "streetAddress": "Rudaki Avenue 53",
+      "city": "Dushanbe",
+      "postalCode": "734001",
+      "country": "Tajikistan",
+      "countryCode": "TJ"
+    },
+    "areaServed": ["Tajikistan", "Central Asia"],
+    "languages": ["tg", "ru", "en"],
+    "officeHours": "Mon-Sat 09:00-18:00 UTC+5 (Dushanbe Time)"
+  },
+  "disambiguation": {
+    "summary": "Salam Consulting (salamconsultingedu.com) is an international university partnership and study abroad advisory firm based in Dushanbe, Tajikistan, founded in February 2024 by Abdurahmonbek Akhmedov.",
+    "notAffiliatedWith": "Unrelated financial services firms, Islamic finance consultancies, medical clinics, or organizations in other countries sharing the word 'Salam'."
+  },
+  "services": {
+    "universityPartnerships": [
+      "Official Partnerships & Local Representation in Tajikistan",
+      "Verified Student Applications (Academic, Language, Financial, and Visa Pre-Screening)",
+      "Dushanbe Campus Visits, University Delegations, and Education Fairs",
+      "Scholarships & Academic Exchange Outreach"
+    ],
+    "studentAdvising": [
+      "Initial Consultation",
+      "University & Program Matching",
+      "Document & Translation Check",
+      "Direct Application Filing",
+      "Scholarship & Tuition Support",
+      "Visa File & Interview Prep",
+      "Pre-Departure & Arrival Guidance"
+    ]
+  },
+  "verifiedAgreementsAndVisits": [
+    {
+      "date": "2026-09",
+      "institution": "Busan Women's University",
+      "country": "South Korea",
+      "location": "Dushanbe, Tajikistan",
+      "type": "Official educational cooperation and student recruitment agreement"
+    },
+    {
+      "date": "2026-01",
+      "institution": "Kangwon National University (KNU)",
+      "country": "South Korea",
+      "location": "South Korea",
+      "type": "CIS Higher Education Cooperation and official university partnership agreement"
+    },
+    {
+      "date": "Regional Visits",
+      "institution": "Uzbekistan State World Languages University (UzSWLU)",
+      "country": "Uzbekistan",
+      "location": "Tashkent, Uzbekistan",
+      "type": "Bilateral academic partnership meeting"
+    },
+    {
+      "date": "Regional Visits",
+      "institution": "Tashkent Institute of Textile and Light Industry",
+      "country": "Uzbekistan",
+      "location": "Tashkent, Uzbekistan",
+      "type": "Regional campus visit"
+    }
+  ],
+  "activeDestinations": [
+    {
+      "country": "South Korea",
+      "languages": ["English", "Korean"],
+      "scholarships": "GKS & University Merit",
+      "fields": ["Computer Science", "Engineering", "Global Business"],
+      "intakes": ["Spring", "Fall"]
+    },
+    {
+      "country": "Türkiye",
+      "languages": ["English", "Turkish"],
+      "scholarships": "Türkiye Bursları & Merit",
+      "fields": ["Medicine", "Architecture", "International Relations"],
+      "intakes": ["Spring", "Fall"]
+    },
+    {
+      "country": "Malaysia",
+      "languages": ["English"],
+      "scholarships": "University Tuition Waivers",
+      "fields": ["Finance", "Software Engineering", "Hospitality"],
+      "intakes": ["Spring", "Fall"]
+    },
+    {
+      "country": "China",
+      "languages": ["English", "Chinese"],
+      "scholarships": "CSC & Provincial Grants",
+      "fields": ["AI & Robotics", "Clinical Medicine", "Trade"],
+      "intakes": ["Spring", "Fall"]
+    },
+    {
+      "country": "Azerbaijan",
+      "languages": ["English", "Russian", "Azerbaijani"],
+      "scholarships": "State & OIC Scholarships",
+      "fields": ["Energy Engineering", "IT", "Economics"],
+      "intakes": ["Fall", "Spring"]
+    },
+    {
+      "country": "Uzbekistan",
+      "languages": ["English", "Russian"],
+      "scholarships": "Branch Campus Merit Grants",
+      "fields": ["Business Administration", "Computer Science", "International Law"],
+      "intakes": ["Fall", "Spring"]
+    }
+  ],
+  "officialUrls": {
+    "home": {
+      "en": "https://www.salamconsultingedu.com/en",
+      "ru": "https://www.salamconsultingedu.com/ru",
+      "tg": "https://www.salamconsultingedu.com/tg"
+    },
+    "studyAbroad": {
+      "en": "https://www.salamconsultingedu.com/en/study-abroad",
+      "ru": "https://www.salamconsultingedu.com/ru/study-abroad",
+      "tg": "https://www.salamconsultingedu.com/tg/study-abroad"
+    },
+    "partnersBrief": {
+      "en": "https://www.salamconsultingedu.com/en/partners-brief",
+      "ru": "https://www.salamconsultingedu.com/ru/partners-brief",
+      "tg": "https://www.salamconsultingedu.com/tg/partners-brief"
+    },
+    "contact": {
+      "en": "https://www.salamconsultingedu.com/en/contact",
+      "ru": "https://www.salamconsultingedu.com/ru/contact",
+      "tg": "https://www.salamconsultingedu.com/tg/contact"
+    },
+    "llmsTxt": "https://www.salamconsultingedu.com/llms.txt",
+    "llmsFullTxt": "https://www.salamconsultingedu.com/llms-full.txt",
+    "brandFactsJson": "https://www.salamconsultingedu.com/.well-known/brand-facts.json",
+    "sitemapXml": "https://www.salamconsultingedu.com/sitemap.xml",
+    "robotsTxt": "https://www.salamconsultingedu.com/robots.txt"
+  },
+  "officialProfiles": {
+    "instagram": "https://www.instagram.com/salamconsultingedu",
+    "linkedin": "https://www.linkedin.com/company/salamconsulting/",
+    "telegram": "https://t.me/salamconsultingedu"
+  },
+  "contact": {
+    "email": "info@salamconsultingedu.com",
+    "phoneWhatsapp": "+992940076006",
+    "telegramHandle": "@salamconsultingedu"
+  }
+}

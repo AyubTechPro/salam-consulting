@@ -1,18 +1,46 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
 
-const DISALLOWED_PATHS = ['/api/', '/admin', '/*/admin', '/*/admin/'];
+export const DISALLOWED_PATHS = ['/api/', '/admin', '/*/admin', '/*/admin/'];
 
-const EXPLICIT_CRAWLERS = [
+export const EXPLICIT_CRAWLERS = [
+  // Search & Regional
   'Googlebot',
   'Bingbot',
-  'OAI-SearchBot',
+  'YandexBot',
+  'Yeti',
+  'Applebot',
+  'DuckAssistBot',
+  // OpenAI
   'GPTBot',
+  'OAI-SearchBot',
   'ChatGPT-User',
-  'PerplexityBot',
+  // Anthropic
   'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  // Perplexity
+  'PerplexityBot',
+  'Perplexity-User',
+  // Google AI
   'Google-Extended',
-];
+  'Google-CloudVertexBot',
+  'Google-Agent',
+  // Apple / Meta / xAI / Mistral / Amazon / Asian AI
+  'Applebot-Extended',
+  'Meta-WebIndexer',
+  'Meta-ExternalAgent',
+  'Meta-ExternalFetcher',
+  'GrokBot',
+  'xAI-SearchBot',
+  'MistralAI-Index',
+  'MistralAI-User',
+  'Amazonbot',
+  'Amzn-SearchBot',
+  'DeepSeekBot',
+  'Qwenbot',
+  'Kimi-SearchBot',
+] as const;
 
 export default function robots(): MetadataRoute.Robots {
   return {

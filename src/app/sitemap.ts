@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       for (const altLocale of routing.locales) {
         languages[altLocale] = `${SITE_URL}/${altLocale}${route}`;
       }
+      languages['x-default'] = `${SITE_URL}/${routing.defaultLocale}${route}`;
 
       const priority =
         route === '' ? 1.0 : route === '/partners-brief' ? 0.9 : 0.85;

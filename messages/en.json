@@ -175,7 +175,10 @@
     "uzbekistan": "Uzbekistan",
     "uzbekistanDesc": "Regional hub in Tashkent featuring international branch campuses in business administration, computer science, and international law.",
     "inquireDestination": "Ask About Studying Here",
+    "comparisonTitle": "Compare Study Destinations at a Glance",
+    "comparisonSubtitle": "Key instruction languages, scholarship programs, popular fields, and main university intakes across our six active destinations.",
     "factLabels": {
+      "country": "Destination",
       "languages": "Languages",
       "scholarships": "Scholarships",
       "fields": "Popular Fields",

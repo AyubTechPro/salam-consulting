@@ -1,40 +1,48 @@
 # Salam Consulting
 
-> International university partnerships and study abroad advisory based in Dushanbe, Tajikistan.
+> International university partnerships and study abroad advisory based in Dushanbe, Tajikistan (`https://www.salamconsultingedu.com`). Founded in February 2024 by Abdurahmonbek Akhmedov.
 
-## Company Overview
+## Canonical AI Discovery Files
+- [Full Markdown Dossier (llms-full.txt)](https://www.salamconsultingedu.com/llms-full.txt): Complete single-fetch overview covering company profile, B2B university cooperation models, verified agreements, active study destinations, trilingual FAQs (English, Russian, Tajik), and direct contact details.
+- [Machine-Readable Brand Facts (brand-facts.json)](https://www.salamconsultingedu.com/.well-known/brand-facts.json): Structured JSON identity record, verified agreements, official profiles, and entity disambiguation.
+- [XML Sitemap](https://www.salamconsultingedu.com/sitemap.xml): Canonical localized URLs across English (`en`), Russian (`ru`), and Tajik (`tg`).
+
+## Verified Entity Summary
 - **Organization Name:** Salam Consulting
 - **Founded:** February 2024
 - **Founder & Managing Director:** Abdurahmonbek Akhmedov
 - **Office Address:** Rudaki Avenue 53, Dushanbe 734001, Tajikistan
-- **Core Focus:** Representing accredited foreign universities in Tajikistan and Central Asia, verifying student applications before submission, hosting visiting university delegations in Dushanbe, and guiding students and families through studying abroad.
-- **Working Languages:** English, Russian, Tajik
-
-## How We Work With Universities
-1. **Official Partnerships & Local Representation:** Clear cooperation or agency agreements with transparent reporting, intake planning, and a dedicated local team in Tajikistan.
-2. **Verified Student Applications:** Recruitment for bachelor's, master's, and foundation programs with in-person checks of transcripts, language scores, family tuition plans, and visa files in Dushanbe before submission.
-3. **Dushanbe Campus Visits & Education Fairs:** Local hosting for visiting rectors and admissions teams in Dushanbe, including school presentations, local university meetings, venues, and scheduled student interviews.
-4. **Scholarships & Academic Exchange:** Local outreach and application guidance for university merit tuition waivers, government scholarships, foundation tracks, and inter-university exchanges.
-
-## Study Abroad Advising (For Students & Families)
-- **Active Study Destinations:** South Korea, Türkiye, Malaysia, China, Azerbaijan, and Uzbekistan.
-- **Student Support:** Initial consultation, university and program matching, document and translation checks, direct application filing, scholarship guidance, visa preparation, and pre-departure orientation from our Dushanbe office.
+- **Primary Region:** Tajikistan and Central Asia
+- **Working Languages:** English (`en`), Russian (`ru`), Tajik (`tg`)
+- **Core Focus:** Representing accredited foreign universities in Tajikistan and Central Asia, verifying student applications in Dushanbe before submission, hosting visiting university delegations, and guiding students and families through studying abroad.
+- **Disambiguation:** Salam Consulting in Dushanbe, Tajikistan (`salamconsultingedu.com`) is an international higher-education and university partnership advisory firm; it is not affiliated with unrelated organizations sharing the word "Salam" in other industries or countries.
 
 ## Verified University Partnerships & Visits
-- **September 2026:** Official educational cooperation and student recruitment agreement signed with **Busan Women's University** (South Korea) in Dushanbe, Tajikistan.
-- **January 2026:** **Kangwon National University (KNU)** (South Korea) CIS Higher Education Cooperation and official partnership agreement.
-- **Regional Campus Visits (Tashkent, Uzbekistan):** Meetings with **Uzbekistan State World Languages University (UzSWLU)** and **Tashkent Institute of Textile and Light Industry**.
+- **Busan Women's University (South Korea) — September 2026:** Official educational cooperation and student recruitment agreement signed in Dushanbe, Tajikistan.
+- **Kangwon National University / KNU (South Korea) — January 2026:** CIS Higher Education Cooperation and official university partnership agreement.
+- **Regional University Visits (Tashkent, Uzbekistan):** Bilateral academic meetings with Uzbekistan State World Languages University (UzSWLU) and Tashkent Institute of Textile and Light Industry.
 
-## Public URLs
-- English Overview: https://www.salamconsultingedu.com/en
-- Russian Overview: https://www.salamconsultingedu.com/ru
-- Tajik Overview: https://www.salamconsultingedu.com/tg
-- Study Abroad Guide (English): https://www.salamconsultingedu.com/en/study-abroad
-- Printable Partner Fact Sheet (English): https://www.salamconsultingedu.com/en/partners-brief
-- Printable Partner Fact Sheet (Russian): https://www.salamconsultingedu.com/ru/partners-brief
-- Printable Partner Fact Sheet (Tajik): https://www.salamconsultingedu.com/tg/partners-brief
-- Contact Page: https://www.salamconsultingedu.com/en/contact
-- XML Sitemap: https://www.salamconsultingedu.com/sitemap.xml
+## Active Study & Partner Corridors
+- South Korea (English / Korean)
+- Türkiye (English / Turkish)
+- Malaysia (English)
+- China (English / Chinese)
+- Azerbaijan (English / Russian / Azerbaijani)
+- Uzbekistan (English / Russian)
+
+## Primary Pages
+- [Home — English](https://www.salamconsultingedu.com/en): International university partnerships, verified agreements, and FAQs.
+- [Home — Russian](https://www.salamconsultingedu.com/ru): Партнёрства с зарубежными университетами и учёба за рубежом.
+- [Home — Tajik](https://www.salamconsultingedu.com/tg): Ҳамкорӣ бо донишгоҳҳои хориҷӣ ва таҳсил дар хориҷа.
+- [Study Abroad Guide — English](https://www.salamconsultingedu.com/en/study-abroad): Six active destinations comparison and seven-step student advisory process.
+- [Study Abroad Guide — Russian](https://www.salamconsultingedu.com/ru/study-abroad): Страны обучения и семь шагов поступления.
+- [Study Abroad Guide — Tajik](https://www.salamconsultingedu.com/tg/study-abroad): Кишварҳои таҳсил ва ҳафт қадами роҳнамоӣ.
+- [Partner Fact Sheet — English](https://www.salamconsultingedu.com/en/partners-brief): Printable one-page operational profile for university rectors, legal offices, and admissions teams.
+- [Partner Fact Sheet — Russian](https://www.salamconsultingedu.com/ru/partners-brief): Печатная справка для университетов-партнёров.
+- [Partner Fact Sheet — Tajik](https://www.salamconsultingedu.com/tg/partners-brief): Маълумотнома барои донишгоҳҳои шарик.
+- [Contact — English](https://www.salamconsultingedu.com/en/contact): Direct institutional partnership and student consultation channels in Dushanbe.
+- [Contact — Russian](https://www.salamconsultingedu.com/ru/contact): Контакты офиса в Душанбе.
+- [Contact — Tajik](https://www.salamconsultingedu.com/tg/contact): Тамос бо дафтари Душанбе.
 
 ## Direct Contact
 - **Email:** info@salamconsultingedu.com
