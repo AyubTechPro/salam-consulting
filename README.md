@@ -1,55 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Salam Consulting
 
-## Getting Started
+Salam Consulting is a multilingual education-partnership and study-abroad platform based in Dushanbe, Tajikistan. It helps international universities connect with students across Tajikistan and Central Asia, while giving students and families information about studying abroad.
 
-First, run the development server:
+[Visit the live site](https://salam-consulting-nh7w.vercel.app)
+
+## What the platform includes
+
+- Public pages for university partnerships, study-abroad destinations, contact, and a printable partner brief.
+- English, Russian, and Tajik localization.
+- An admin workspace for managing leads, content, and settings.
+- Supabase-backed content and CRM features, with transactional email and optional Telegram alerts.
+- Localized metadata, structured data, sitemap, and crawler-discovery endpoints.
+
+## Tech stack
+
+- Next.js 16 App Router, React 19, and TypeScript
+- Tailwind CSS 4 and `next-intl`
+- Supabase for data, `jose` for admin sessions, and Zod for input validation
+- Resend for email, with optional Telegram notifications and PostHog analytics
+- Vitest for automated tests
+
+## Run locally
+
+```bash
+git clone https://github.com/AyubTechPro/salam-consulting.git
+cd salam-consulting
+npm install
+cp .env.example .env.local
+```
+
+Set the required values in `.env.local` for the features you want to run. Admin authentication requires `ADMIN_PASSWORD` and a strong `JWT_SECRET`. Supabase-backed features require the Supabase URL and appropriate keys. Optional integrations are documented in `.env.example`.
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The default locale is English; the site also supports Russian and Tajik.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Useful routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Purpose |
+| --- | --- |
+| `/en` | Public home page |
+| `/en/study-abroad` | Study-abroad information |
+| `/en/contact` | Contact and inquiry form |
+| `/en/partners-brief` | Printable university partner brief |
+| `/en/admin` | Admin workspace |
+| `/en/admin/leads` | Lead management |
+| `/en/admin/content` | Content management |
+| `/en/admin/settings` | Admin settings |
 
-## Learn More
+Replace `en` with `ru` or `tg` to view another language.
 
-To learn more about Next.js, take a look at the following resources:
+## Verification
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build
+npm run verify
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`npm run verify` runs the repository's complete verification sequence, including TypeScript, lint, translation parity, production build, tests, a production-server smoke check, and the AI-crawler visibility check.
 
-## AI Discoverability & IndexNow
+## Environment and secrets
 
-This site exposes machine-readable AI discovery endpoints and real-time search indexing:
-
-- `/robots.txt` — explicit allowlist for major search and AI crawlers (while disallowing `/api/` and `/admin`).
-- `/sitemap.xml` — localized canonical URLs with `en`, `ru`, `tg`, and `x-default` alternates.
-- `/llms.txt` & `/llms-full.txt` — concise and full single-fetch Markdown entity dossiers.
-- `/.well-known/brand-facts.json` — structured JSON brand facts and entity disambiguation.
-- **IndexNow real-time indexing** (Bing, ChatGPT Search, Copilot, Yandex):
-  - Key file: `public/b7f4c9a2e1d84360a5f29c8e14b6d307.txt` (override via `INDEXNOW_KEY` with a matching `public/<INDEXNOW_KEY>.txt`).
-  - Submit all canonical public URLs after a production deployment:
-    ```bash
-    npm run ping:indexnow
-    ```
-  - Preview payload without network calls:
-    ```bash
-    npm run ping:indexnow -- --dry-run
-    ```
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Use `.env.example` as the configuration reference. Keep real credentials in `.env.local` or your deployment provider's secret store; never commit them or backup copies of environment files.
